@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Participants — Admin{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Participants</h1>
+  <p class="page-sub">Manage study cohorts and reset forgotten passwords. Reflection text is never visible.</p>
+</div>
+
+{% if temp_password_info %}
+  <div class="alert alert-success" role="status">
+    <strong>Temporary password set for {{ temp_password_info.username }}</strong> (shown once):
+    <code>{{ temp_password_info.password }}</code>
+  </div>
+{% endif %}
+
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Nickname</th>
+        <th>Username</th>
+        <th>Cohort</th>
+        <th>Created</th>
+        <th>Last active</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in participants %}
+        <tr>
+          <td>{{ p.nickname }}{% if p.is_demo %} <span class="pill">Demo</span>{% endif %}</td>
+          <td><code>{{ p.username }}</code></td>
+          <td>
+            <form method="post" action="{{ url_for('admin.set_cohort', user_id=p.id) }}" class="inline-row">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input class="input w-sm" name="cohort" type="text" value="{{ p.cohort or '' }}" placeholder="e.g. group-a">
+              <button type="submit" class="btn btn-secondary btn-sm">Set</button>
+            </form>
+          </td>
+          <td>{{ p.created_at[:10] }}</td>
+          <td>{{ p.last_activity or '—' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin.reset_password', user_id=p.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-secondary btn-sm">Reset password</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FAF9FD">
+  <title>{% block title %}{{ strings.APP_NAME }}{% endblock %}</title>
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <div class="shell">
+    {% set current_user = g.user if g.user else none %}
+    {% if current_user and current_user.role == 'admin' %}
+      {% set nav_links = [
+        {'key': 'admin', 'label': 'Overview', 'href': url_for('admin.dashboard')},
+        {'key': 'admin_activities', 'label': 'Activities', 'href': url_for('admin.activities_list')},
+        {'key': 'admin_practices', 'label': 'Practices', 'href': url_for('admin.practices_list')},
+        {'key': 'admin_participants', 'label': 'Participants', 'href': url_for('admin.participants')},
+        {'key': 'admin_export', 'label': 'CSV Export', 'href': url_for('export.index')},
+        {'key': 'about', 'label': 'About', 'href': url_for('progress.about')},
+      ] %}
+    {% elif current_user and current_user.consent_use %}
+      {% set nav_links = [
+        {'key': 'home', 'label': 'Home', 'href': url_for('progress.home')},
+        {'key': 'discover', 'label': 'Discover', 'href': url_for('discover.index')},
+        {'key': 'practise', 'label': 'Practise', 'href': url_for('practise.index')},
+        {'key': 'habits', 'label': 'Habits', 'href': url_for('habits.index')},
+        {'key': 'progress', 'label': 'Progress', 'href': url_for('progress.dashboard')},
+        {'key': 'weekly', 'label': 'Weekly', 'href': url_for('weekly.index')},
+        {'key': 'profile', 'label': 'Profile', 'href': url_for('auth.profile')},
+      ] %}
+    {% else %}
+      {% set nav_links = [
+        {'key': 'about', 'label': 'About', 'href': url_for('progress.about')},
+        {'key': 'login', 'label': 'Sign in', 'href': url_for('auth.login')},
+        {'key': 'register', 'label': 'Get started', 'href': url_for('auth.register')},
+      ] %}
+    {% endif %}
+
+    <!-- Desktop Sidebar (>= 1024px) -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div>
+        <a href="{{ url_for('progress.home') }}" class="brand">
+          <span class="brand-title"><span class="brand-light">InspireMinds</span> <span class="brand-accent">Bloom</span></span>
+        </a>
+        <nav class="sidebar-nav">
+          <ul class="nav-list">
+            {% for item in nav_links %}
+              <li>
+                <a href="{{ item.href }}" class="nav-link{% if active_nav == item.key %} is-active{% endif %}">
+                  <span>{{ item.label }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>
+      </div>
+      <div>
+        {% if current_user %}
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-secondary btn-sm btn-block">Sign out</button>
+          </form>
+        {% endif %}
+        <p class="field-hint mt-2 m-0">
+          <a href="{{ url_for('progress.about') }}">About &amp; helpline</a>
+        </p>
+      </div>
+    </aside>
+
+    <!-- Mobile-only Header -->
+    <div class="shell-content">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <button type="button" class="theme-switch" id="theme-toggle" role="switch" aria-checked="false" aria-label="Switch to dark mode">
+            <span class="theme-track" aria-hidden="true">
+              <span class="theme-thumb"></span>
+              <span class="theme-ico theme-ico-sun">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              </span>
+              <span class="theme-ico theme-ico-moon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </span>
+            </span>
+          </button>
+
+          <a href="{{ url_for('progress.home') }}" class="brand brand-center">
+            <span class="brand-title"><span class="brand-light">InspireMinds</span> <span class="brand-accent">Bloom</span></span>
+          </a>
+
+          <nav class="nav-inline" aria-label="Primary navigation">
+            {% for item in nav_links %}
+              <a href="{{ item.href }}" class="nav-link{% if active_nav == item.key %} is-active{% endif %}">{{ item.label }}</a>
+            {% endfor %}
+          </nav>
+
+          <button type="button" class="menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
+
+        <nav id="mobile-nav" class="nav-drawer" aria-label="Mobile menu">
+          <ul class="nav-list">
+            {% for item in nav_links %}
+              <li>
+                <a href="{{ item.href }}" class="nav-link{% if active_nav == item.key %} is-active{% endif %}">
+                  <span class="nav-ico" aria-hidden="true">
+                    {% if item.key == 'home' %}
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
+                    {% elif item.key == 'discover' or item.key == 'admin_activities' %}
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>
+                    {% elif item.key == 'practise' or item.key == 'admin_practices' %}
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7Z"/><path d="M12 14c0-3.5-2.5-6-6-6 0 3.5 2.5 6 6 6Z"/></svg>
+                    {% elif item.key == 'habits' %}
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                    {% elif item.key == 'progress' or item.key == 'admin' %}
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="19" x2="6" y2="12"/><line x1="12" y1="19" x2="12" y2="6"/><line x1="18" y1="19" x2="18" y2="9"/></svg>
+                    {% elif item.key == 'weekly' %}
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    {% elif item.key == 'profile' or item.key == 'admin_participants' %}
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>
+                    {% elif item.key == 'admin_export' %}
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+                    {% elif item.key == 'login' %}
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    {% elif item.key == 'register' %}
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg>
+                    {% else %}
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    {% endif %}
+                  </span>
+                  <span>{{ item.label }}</span>
+                </a>
+              </li>
+            {% endfor %}
+            {% if current_user %}
+              <li class="mt-1">
+                <form method="post" action="{{ url_for('auth.logout') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-secondary btn-sm btn-block">Sign out</button>
+                </form>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      </header>
+
+      <main class="main-wrap">
+        {% if current_user and current_user.is_demo %}
+          <div class="alert alert-demo" role="status">
+            <div><strong>&#9888;&#65039; Synthetic Demo Data</strong></div>
+            <div class="demo-sub">This account shows 8 weeks of sample behaviour data and is never exported.</div>
+          </div>
+        {% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ 'error' if category == 'error' else ('success' if category == 'success' else 'info') }}" role="status">
+                {{ msg }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="site-footer">
+        <p class="m-0">{{ strings.DISCLAIMER_TEXT }}</p>
+        <div class="site-footer-links">
+          <a href="{{ url_for('progress.about') }}">About &amp; privacy</a>
+          <a href="{{ url_for('progress.about') }}#helpline">Helpline support</a>
+          {% if current_user and current_user.role == 'admin' %}
+            <a href="{{ url_for('admin.dashboard') }}">Admin console</a>
+          {% endif %}
+        </div>
+      </footer>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

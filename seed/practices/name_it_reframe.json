@@ -1,0 +1,22 @@
+{
+  "slug": "name-it-reframe",
+  "title": "Name it and reframe",
+  "summary": "Name a stressful feeling, spot the thought behind it, and pick one small step.",
+  "topic": "exam-anxiety",
+  "practice_type": "regulation",
+  "est_minutes": 4,
+  "status": "published",
+  "definition": {
+    "version": 1,
+    "intro": "When thoughts race ahead to the worst case, putting words to the feeling helps shrink it to size.",
+    "closing": "Keep that one small next step in front of you.",
+    "steps": [
+      {"id": "name", "prompt": "Name the feeling in one or two words.", "input": "text"},
+      {"id": "rate_before", "prompt": "How strong is it right now?", "input": "scale"},
+      {"id": "thought", "prompt": "What is the thought behind it?", "input": "text"},
+      {"id": "friend", "prompt": "What would you tell a friend who had this thought?", "input": "text"},
+      {"id": "next_step", "prompt": "What is one small next step you can take?", "input": "text"},
+      {"id": "rate_after", "prompt": "How strong is the feeling now?", "input": "scale"}
+    ]
+  }
+}

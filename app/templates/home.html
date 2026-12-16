@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Home — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">{{ greeting }}, {{ g.user.nickname }}</h1>
+  <p class="page-sub">
+    {% if suggested_practice %}
+      A good next step today: try <strong>{{ suggested_practice.title }}</strong> ({{ suggested_practice.est_minutes }} min).
+    {% else %}
+      Take two calm minutes to check in with yourself today.
+    {% endif %}
+  </p>
+</div>
+
+<!-- Today's Focus Hero Card -->
+{% if suggested_activity %}
+<section class="hero-card card-lavender" aria-label="Today's focus">
+  <div class="hero-top">
+    <div class="flex-1">
+      <span class="pill pill-sm mb-2">Today's focus</span>
+      <h2 class="card-title">{{ suggested_activity.title }}</h2>
+      <p class="card-text">{{ suggested_activity.summary }}</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="24" fill="#EFEBFD"/>
+        <path d="M32 48V28" stroke="#1F1B2E" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M32 30c-7 0-12-5-12-12 7 0 12 5 12 12Z" fill="#BCE3CD" stroke="#1F1B2E" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M32 30c7 0 12-5 12-12-7 0-12 5-12 12Z" fill="#C9BDF4" stroke="#1F1B2E" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M32 27c-3.5-4.5-3.5-10 0-14 3.5 4 3.5 9.5 0 14Z" fill="#FDEBD8" stroke="#1F1B2E" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="17" cy="41" r="2" fill="#6D5BD0" opacity="0.6"/>
+        <circle cx="47" cy="40" r="2" fill="#6D5BD0" opacity="0.6"/>
+      </svg>
+    </div>
+  </div>
+  <a href="{{ url_for('discover.detail', slug=suggested_activity.slug) }}" class="btn btn-primary btn-sm btn-block mt-2">
+    <span>{{ 'Resume activity' if has_open_run else 'Explore activity' }}</span>
+    <span aria-hidden="true">&rarr;</span>
+  </a>
+</section>
+{% endif %}
+
+<!-- Pending Habits Today -->
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">Your habits today</h2>
+    <a href="{{ url_for('habits.index') }}" class="text-link">See all &rarr;</a>
+  </div>
+
+  {% if pending_habits %}
+    <div class="stack">
+      {% for habit in pending_habits %}
+        <div class="card habit-row">
+          <div class="habit-meta">
+            <div><strong>{{ habit.description }}</strong></div>
+            <div class="inline-row">
+              <span class="pill pill-sm pill-sage">Due today</span>
+              <span class="field-hint">{{ habit.target_per_week }}x / week</span>
+            </div>
+          </div>
+          <div class="habit-actions">
+            <form method="post" action="{{ url_for('habits.checkin', habit_id=habit.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="local_date" class="js-local-date" value="{{ today_local }}">
+              <input type="hidden" name="status" value="done">
+              <input type="hidden" name="next" value="{{ url_for('progress.home') }}">
+              <button type="submit" class="btn btn-primary btn-sm">Done</button>
+            </form>
+            <a href="{{ url_for('habits.index') }}#habit-{{ habit.id }}" class="btn btn-secondary btn-sm">Missed</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card card-sky text-center">
+      {% if active_habits_count > 0 %}
+        <p class="m-0"><strong>All {{ active_habits_count }} active habit{{ 's' if active_habits_count != 1 else '' }} checked in for today.</strong></p>
+        <p class="card-text mt-1">Steady, honest check-ins matter more than perfection.</p>
+      {% else %}
+        <p class="card-title m-0">No habits yet. Start with one small step.</p>
+        <div class="habit-empty-art" aria-hidden="true">
+          <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="28" fill="#FFFFFF" opacity="0.8"/>
+            <path d="M32 46V26" stroke="#1F1B2E" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M32 30c0-7 6-12 13-12 0 7-6 12-13 12Z" fill="#BCE3CD" stroke="#1F1B2E" stroke-width="2"/>
+            <path d="M32 35c0-6-5-10-11-10 0 6 5 10 11 10Z" fill="#D9D2F6" stroke="#1F1B2E" stroke-width="2"/>
+          </svg>
+        </div>
+        <a href="{{ url_for('habits.index') }}" class="btn btn-primary btn-sm btn-block">Add a habit &rarr;</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+
+<!-- Recommended Practice & Progress Shortcut -->
+<section class="section grid-2">
+  {% if suggested_practice %}
+    <a href="{{ url_for('practise.run', slug=suggested_practice.slug) }}" class="card card-compact card-sage card-link">
+      <div>
+        <span class="pill pill-sm mb-1">Recommended practice</span>
+        <div class="card-title">{{ suggested_practice.title }}</div>
+        <div class="card-text">{{ suggested_practice.est_minutes }} min &middot; {{ strings.PRACTICE_TYPE_LABELS.get(suggested_practice.practice_type, suggested_practice.practice_type) }}</div>
+      </div>
+      <span class="icon-circle" aria-hidden="true">&rarr;</span>
+    </a>
+  {% endif %}
+
+  <a href="{{ url_for('progress.dashboard') }}" class="card card-compact card-peach card-link">
+    <div>
+      <span class="pill pill-sm mb-1">8-week view</span>
+      <div class="card-title">Track your progress</div>
+      <div class="card-text">See consistency, minutes &amp; reflections</div>
+    </div>
+    <span class="icon-circle" aria-hidden="true">&rarr;</span>
+  </a>
+</section>
+
+<!-- Weekly Check-in Nudge & Disabled Peer Support Stub -->
+<section class="section grid-2">
+  <a href="{{ url_for('weekly.index') }}" class="card card-compact card-link">
+    <div>
+      <div class="card-title">Weekly check-in</div>
+      <div class="field-hint">
+        {% if weekly_done %}Updated for this week{% else %}Confidence &amp; exam-week context (1 min){% endif %}
+      </div>
+    </div>
+    <span class="pill pill-sm {{ 'pill-sage' if weekly_done else 'pill-lavender' }}">{{ 'Done' if weekly_done else 'Log' }}</span>
+  </a>
+
+  <div class="card card-compact card-muted" aria-disabled="true">
+    <div class="inline-row jc-between mb-1">
+      <strong>{{ strings.PEER_SUPPORT_TITLE }}</strong>
+      <span class="pill pill-sm">{{ strings.PEER_SUPPORT_BADGE }}</span>
+    </div>
+    <p class="card-text">{{ strings.PEER_SUPPORT_DESC }}</p>
+  </div>
+</section>
+{% endblock %}

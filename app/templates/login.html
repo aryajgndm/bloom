@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sign in — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Welcome back</h1>
+  <p class="page-sub">Sign in with your username and password.</p>
+</div>
+
+<div class="card">
+  <form method="post" action="{{ url_for('auth.login') }}" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field">
+      <label class="field-label" for="username">Username</label>
+      <input class="input" id="username" name="username" type="text" required autocomplete="username"
+             value="{{ username or '' }}">
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="password">Password</label>
+      <input class="input" id="password" name="password" type="password" required autocomplete="current-password">
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Sign in &rarr;</button>
+  </form>
+</div>
+
+<p class="field-hint mt-2 text-center">
+  New here? <a href="{{ url_for('auth.register') }}" class="inline-link">Create an account</a>
+</p>
+{% endblock %}

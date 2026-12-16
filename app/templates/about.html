@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}About &amp; Privacy — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">About {{ strings.APP_NAME }}</h1>
+  <p class="page-sub">Self-discovery and daily habit support for college students.</p>
+</div>
+
+<div class="stack">
+  <div class="card card-peach">
+    <h2 class="section-title mb-1">What this site is (and is not)</h2>
+    <p class="m-0"><strong>{{ strings.DISCLAIMER_TEXT }}</strong></p>
+  </div>
+
+  <div class="card" id="helpline">
+    <h2 class="section-title mb-1">Support &amp; helplines</h2>
+    <p class="mb-2 m-0">If you are feeling overwhelmed or in distress, please reach out to someone you trust or contact a free, confidential helpline:</p>
+    <p class="m-0"><strong>{{ helpline_text }}</strong></p>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title mb-1">Privacy by design</h2>
+    <ul class="list-clean">
+      <li>We only ask for a username, nickname, password, and optional year of study — never email, phone number, location, or clinical history.</li>
+      <li>No passive phone tracking, no third-party analytics, and no leaderboards.</li>
+      <li>Your reflection and journal text is private to you and excluded from admin views and CSV exports.</li>
+      <li>You can opt out of de-identified research exports or permanently delete your account at any time.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

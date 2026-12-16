@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Practise — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Practise</h1>
+  <p class="page-sub">Short, practical exercises you can complete in 2 to 5 minutes.</p>
+</div>
+
+{% if practices %}
+  <div class="grid-2">
+    {% for p in practices %}
+      <article class="card card-lavender card-flex">
+        <div>
+          <div class="inline-row jc-between mb-2">
+            <span class="pill">{{ strings.PRACTICE_TYPE_LABELS.get(p.practice_type, p.practice_type) }}</span>
+            <span class="field-label">{{ p.est_minutes }} min</span>
+          </div>
+          <h2 class="card-title">{{ p.title }}</h2>
+          <p class="card-text">{{ p.summary }}</p>
+        </div>
+        <div>
+          <a href="{{ url_for('practise.run', slug=p.slug) }}" class="btn btn-primary btn-sm">Start &rarr;</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <p class="m-0">No published practices are available right now.</p>
+  </div>
+{% endif %}
+{% endblock %}

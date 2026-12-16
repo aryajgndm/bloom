@@ -1,0 +1,19 @@
+{
+  "slug": "phone-trigger-journal",
+  "title": "Phone trigger journal",
+  "summary": "Note an unplanned phone pick-up and what happened right before it.",
+  "topic": "phone-habits",
+  "practice_type": "journal",
+  "est_minutes": 3,
+  "status": "published",
+  "definition": {
+    "version": 1,
+    "intro": "No judgement — just notice what led up to an unplanned pick-up today.",
+    "closing": "Each time you spot the cue, changing the routine gets easier.",
+    "steps": [
+      {"id": "pickups", "prompt": "When did I pick up my phone today without meaning to?", "input": "text"},
+      {"id": "feeling", "prompt": "What was I feeling or doing just before?", "input": "text"},
+      {"id": "instead", "prompt": "What could I do instead next time?", "input": "text"}
+    ]
+  }
+}

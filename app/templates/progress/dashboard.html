@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Your progress — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Your progress</h1>
+  <p class="page-sub">Your personal 8-week view — consistency matters more than unbroken streaks.</p>
+</div>
+
+<!-- 1. Three Tiles (Section 17 order) -->
+<section class="grid-3" aria-label="Weekly summary tiles">
+  <div class="card card-lime">
+    <div class="stat-value">{{ practice_days_week }} / 7</div>
+    <div class="stat-label">Practice days this week</div>
+  </div>
+  <div class="card card-sage">
+    <div class="stat-value">
+      {% if habit_consistency_pct is not none %}{{ habit_consistency_pct }}%{% else %}&mdash;{% endif %}
+    </div>
+    <div class="stat-label">
+      Habit consistency
+      {% if selected_habit and current_week_rate_pct is not none %}
+        <span class="stat-sub">This week: {{ current_week_rate_pct }}% &middot; {{ weeks_on_target }} wk{{ 's' if weeks_on_target != 1 else '' }} on target</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card card-peach">
+    <div class="stat-value">{{ minutes_this_week }} min</div>
+    <div class="stat-label">Practised this week</div>
+  </div>
+</section>
+
+<!-- 2. 8-Week Habit Consistency Chart -->
+<section class="section">
+  <div class="card">
+    <div class="section-head section-head-stack">
+      <div>
+        <h2 class="section-title">8-week habit consistency</h2>
+        <p class="field-hint mt-1 m-0">Week 7 is outlined as a long-term checkpoint. Exam weeks carry an Exam label and accent border.</p>
+      </div>
+      {% if habits %}
+        <form method="get" action="{{ url_for('progress.dashboard') }}">
+          <label class="sr-only" for="habit_selector">Select habit</label>
+          <select class="select select-compact js-auto-submit" id="habit_selector" name="habit_id">
+            {% for h in habits %}
+              <option value="{{ h.id }}" {% if selected_habit and selected_habit.id == h.id %}selected{% endif %}>{{ h.description[:42] }}{% if h.description|length > 42 %}...{% endif %}</option>
+            {% endfor %}
+          </select>
+          {% if search_q %}
+            <input type="hidden" name="q" value="{{ search_q }}">
+          {% endif %}
+        </form>
+      {% endif %}
+    </div>
+
+    {% if selected_habit and chart_weeks %}
+      <svg class="chart-svg" viewBox="0 0 480 210" role="img" aria-label="8-week consistency bar chart for {{ selected_habit.description }}">
+        <line x1="36" y1="30" x2="464" y2="30" stroke="var(--border)" stroke-dasharray="3 3"/>
+        <line x1="36" y1="90" x2="464" y2="90" stroke="var(--border)" stroke-dasharray="3 3"/>
+        <line x1="36" y1="150" x2="464" y2="150" stroke="var(--border)"/>
+        <text x="6" y="34" font-size="11" fill="var(--muted)">100%</text>
+        <text x="12" y="94" font-size="11" fill="var(--muted)">50%</text>
+        <text x="18" y="154" font-size="11" fill="var(--muted)">0%</text>
+
+        {% for wk in chart_weeks %}
+          {% set x = 48 + loop.index0 * 52 %}
+          {% set bar_h = (wk.rate * 120)|round|int %}
+          {% set y = 150 - bar_h %}
+          <g>
+            {% if wk.week_index == 7 %}
+              <rect x="{{ x - 4 }}" y="22" width="40" height="134" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="4 2"/>
+              <text x="{{ x + 16 }}" y="16" font-size="10" font-weight="700" text-anchor="middle" fill="var(--ink)">Wk 7</text>
+            {% endif %}
+            <rect x="{{ x }}" y="{{ y }}" width="32" height="{{ bar_h if bar_h > 2 else 2 }}" rx="8"
+                  fill="{{ 'var(--bar-target)' if wk.rate >= 1 else 'var(--bar-partial)' }}"
+                  {% if wk.is_exam_week %}stroke="var(--ink)" stroke-width="1.5"{% endif %}/>
+            <text x="{{ x + 16 }}" y="170" font-size="11" font-weight="600" text-anchor="middle" fill="var(--ink)">W{{ wk.week_index }}</text>
+            {% if wk.is_exam_week %}
+              <text x="{{ x + 16 }}" y="186" font-size="10" font-weight="600" text-anchor="middle" fill="var(--muted)">Exam</text>
+            {% endif %}
+          </g>
+        {% endfor %}
+      </svg>
+
+      <details class="mt-2">
+        <summary class="chart-summary">View weekly values table</summary>
+        <div class="table-wrap mt-1">
+          <table class="table">
+            <thead>
+              <tr><th>Week</th><th>Done / Target</th><th>Rate</th><th>Context</th></tr>
+            </thead>
+            <tbody>
+              {% for wk in chart_weeks %}
+                <tr>
+                  <td>Week {{ wk.week_index }}{% if wk.week_index == 7 %} (Checkpoint){% endif %}</td>
+                  <td>{{ wk.done_count }} / {{ wk.target }}</td>
+                  <td>{{ (wk.rate * 100)|round|int }}%</td>
+                  <td>{{ 'Exam week' if wk.is_exam_week else 'Regular' }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    {% else %}
+      <div class="mt-1">
+        <p class="mb-2 m-0">No habit check-ins to chart yet. Create your first small habit to track your 8-week consistency.</p>
+        <a href="{{ url_for('habits.index') }}" class="btn btn-primary btn-sm">Add a habit &rarr;</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 3. Practice Minutes by Type (Last 4 Weeks) + Helpfulness Trend -->
+<section class="section grid-2">
+  <div class="card">
+    <h2 class="section-title mb-2">Practice minutes (last 4 weeks)</h2>
+    {% if minutes_by_type %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Type</th><th>Sessions</th><th>Minutes</th></tr>
+          </thead>
+          <tbody>
+            {% for row in minutes_by_type %}
+              <tr>
+                <td>{{ strings.PRACTICE_TYPE_LABELS.get(row.practice_type, row.practice_type) }}</td>
+                <td>{{ row.sessions }}</td>
+                <td>{{ row.minutes }} min</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mb-2 m-0">No practice sessions logged in the last 4 weeks.</p>
+      <a href="{{ url_for('practise.index') }}" class="btn btn-primary btn-sm">Try a practice &rarr;</a>
+    {% endif %}
+  </div>
+
+  <div class="card card-lavender">
+    <h2 class="section-title mb-2">Helpfulness trend</h2>
+    {% if helpfulness_trend %}
+      <ul class="list-clean">
+        {% for item in helpfulness_trend %}
+          <li><strong>{{ item.date }}</strong> &middot; {{ item.title }}: {{ item.helpfulness }} / 5</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mb-2 m-0">Rate how helpful a practice feels after completing it to see what supports you best.</p>
+      <a href="{{ url_for('practise.index') }}" class="btn btn-secondary btn-sm">Open Practise &rarr;</a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 4. Private Reflection History -->
+<section class="section">
+  <div class="card">
+    <div class="section-head section-head-stack">
+      <div>
+        <h2 class="section-title">Private reflection history</h2>
+        <p class="field-hint mt-1 m-0">Only visible to you. Searchable by keyword.</p>
+      </div>
+      <form method="get" action="{{ url_for('progress.dashboard') }}" class="search-row">
+        {% if selected_habit %}
+          <input type="hidden" name="habit_id" value="{{ selected_habit.id }}">
+        {% endif %}
+        <label class="sr-only" for="q">Search reflections</label>
+        <input class="input search-input" id="q" name="q" type="search" value="{{ search_q or '' }}" placeholder="Search reflections...">
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+      </form>
+    </div>
+
+    {% if reflections %}
+      <div class="stack mt-2">
+        {% for r in reflections %}
+          <div class="card-soft-box">
+            <div class="inline-row jc-between mb-1">
+              <strong>{{ r.source_title }}</strong>
+              <span class="field-hint">{{ r.date }}</span>
+            </div>
+            <div class="field-hint mb-1">{{ r.prompt }}</div>
+            <p class="m-0">{{ r.answer }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="mt-1">
+        {% if search_q %}
+          <p class="mb-2 m-0">No reflections matched "{{ search_q }}".</p>
+          <a href="{{ url_for('progress.dashboard') }}" class="btn btn-secondary btn-sm">Clear filter</a>
+        {% else %}
+          <p class="mb-2 m-0">Your saved reflections from activities and journalling practices will appear here privately.</p>
+          <a href="{{ url_for('discover.index') }}" class="btn btn-primary btn-sm">Explore an activity &rarr;</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

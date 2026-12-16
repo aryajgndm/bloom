@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ strings.APP_NAME }} — {{ strings.APP_TAGLINE }}{% endblock %}
+{% block content %}
+<section class="landing-hero">
+  <div class="landing-hero-content">
+    <span class="pill pill-sage mb-2">For college students</span>
+    <h1 class="display-title">Understand.<br>Practise.<br>Grow.</h1>
+    <p class="page-sub landing-sub">
+      {{ strings.APP_SUBTITLE }} Notice what drives your habits, try practical resets, and track small daily changes at your own pace.
+    </p>
+    <div class="inline-row">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary">
+        <span>Get started</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">Sign in</a>
+    </div>
+  </div>
+  <svg class="landing-waves" viewBox="0 0 600 140" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,70 C140,10 240,120 390,65 C490,32 540,45 600,30 L600,140 L0,140 Z" fill="#E5DFFA" opacity="0.75"/>
+    <path d="M0,95 C170,60 280,125 440,85 C515,68 560,72 600,60 L600,140 L0,140 Z" fill="#D8EFE2" opacity="0.8"/>
+  </svg>
+</section>
+
+<section class="section grid-3">
+  <div class="card card-lavender">
+    <h2 class="card-title">1. Discover</h2>
+    <p class="card-text">Short scenarios and everyday experiments with private in-the-moment reflection.</p>
+  </div>
+  <div class="card card-sage">
+    <h2 class="card-title">2. Practise</h2>
+    <p class="card-text">Guided breathing, mindfulness pauses, journalling, and calm release exercises.</p>
+  </div>
+  <div class="card card-peach">
+    <h2 class="card-title">3. Follow through</h2>
+    <p class="card-text">Track one small habit over 8 weeks with honest check-ins and zero pressure.</p>
+  </div>
+</section>
+{% endblock %}

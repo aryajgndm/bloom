@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Discover — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Discover</h1>
+  <p class="page-sub">Short scenarios, experiments, and quizzes to notice how you respond under everyday pressure.</p>
+</div>
+
+{% if grouped_topics %}
+  <div class="stack stack-lg">
+    {% for group in grouped_topics %}
+      <section>
+        <div class="section-head">
+          <h2 class="section-title">{{ group.topic.name }}</h2>
+        </div>
+        <div class="grid-2">
+          {% for act in group.activities %}
+            <article class="card card-pink card-flex">
+              <div>
+                <div class="inline-row jc-between mb-2">
+                  <span class="pill">{{ strings.ACTIVITY_TYPE_LABELS.get(act.activity_type, act.activity_type) }}</span>
+                  <span class="field-label">{{ act.est_minutes }} min</span>
+                </div>
+                <h3 class="card-title">{{ act.title }}</h3>
+                <p class="card-text">{{ act.summary }}</p>
+              </div>
+              <div>
+                <a href="{{ url_for('discover.detail', slug=act.slug) }}" class="btn btn-primary btn-sm">
+                  {{ 'Resume' if act.open_run_id else 'Start' }} &rarr;
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <p class="m-0">No published activities are available right now.</p>
+  </div>
+{% endif %}
+{% endblock %}

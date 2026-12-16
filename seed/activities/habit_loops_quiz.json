@@ -1,0 +1,58 @@
+{
+  "slug": "habit-loops-quiz",
+  "title": "How habits form",
+  "summary": "Three quick questions on how habits form.",
+  "topic": "phone-habits",
+  "activity_type": "quiz",
+  "est_minutes": 2,
+  "status": "published",
+  "definition": {
+    "version": 1,
+    "steps": [
+      {
+        "id": "q_loop",
+        "type": "quiz",
+        "prompt": "A habit loop has three parts. Which list is correct?",
+        "options": [
+          {"id": "cue_routine_reward", "label": "Cue, routine, reward", "correct": true},
+          {"id": "goal_plan_deadline", "label": "Goal, plan, deadline", "correct": false},
+          {"id": "trigger_penalty_streak", "label": "Trigger, penalty, streak", "correct": false}
+        ],
+        "explanation": "A cue starts the habit, the routine is the action, and the reward is why it repeats."
+      },
+      {
+        "id": "q_start",
+        "type": "quiz",
+        "prompt": "Which change makes a new habit easier to start?",
+        "options": [
+          {"id": "attach_existing", "label": "Attach it to something you already do each day", "correct": true},
+          {"id": "wait_motivated", "label": "Wait until you feel motivated", "correct": false},
+          {"id": "make_big", "label": "Make it as big as possible", "correct": false}
+        ],
+        "explanation": "Linking a new habit to an existing one gives it a ready-made cue."
+      },
+      {
+        "id": "q_miss",
+        "type": "quiz",
+        "prompt": "You miss a day. What helps most?",
+        "options": [
+          {"id": "resume_next", "label": "Pick it up again the next day without penalty", "correct": true},
+          {"id": "restart_zero", "label": "Restart from zero after a week", "correct": false},
+          {"id": "give_up", "label": "Give up until next month", "correct": false}
+        ],
+        "explanation": "One miss rarely breaks a habit. Resuming quickly matters more than a perfect record."
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "quiz_complete",
+        "default": true,
+        "title": "Quiz complete",
+        "summary": "Habits stick when the cue is clear and the step is small.",
+        "next_step": "Pick one small habit to track.",
+        "practices": [],
+        "habit_suggestion": ""
+      }
+    ]
+  }
+}

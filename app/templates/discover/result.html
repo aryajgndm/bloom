@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}What you noticed — {{ activity.title }}{% endblock %}
+{% block content %}
+<div class="card card-lg step-card text-center">
+  <div class="step-art step-art-sage" aria-hidden="true">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7Z"/><path d="M12 14c0-3.5-2.5-6-6-6 0 3.5 2.5 6 6 6Z"/></svg>
+  </div>
+  <span class="pill pill-sage">A pattern we noticed</span>
+  <h1 class="page-title">{{ outcome.title }}</h1>
+  <p class="m-0">{{ outcome.summary }}</p>
+  <div class="card card-lavender text-left">
+    <div class="eyebrow">Next step</div>
+    <p class="m-0">{{ outcome.next_step }}</p>
+  </div>
+</div>
+
+{% if recommended_practices %}
+<section class="section">
+  <h2 class="section-title mb-2">Recommended practices</h2>
+  <div class="stack">
+    {% for p in recommended_practices %}
+      <div class="card card-compact card-sage habit-row">
+        <div>
+          <span class="pill pill-sm mb-1">Try this practice</span>
+          <div class="card-title">{{ p.title }}</div>
+          <div class="card-text">{{ p.est_minutes }} min &middot; {{ strings.PRACTICE_TYPE_LABELS.get(p.practice_type, p.practice_type) }}</div>
+        </div>
+        <a href="{{ url_for('practise.run', slug=p.slug) }}" class="btn btn-primary btn-sm">Start &rarr;</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if outcome.habit_suggestion and not is_preview %}
+<section class="section">
+  <div class="card card-sky">
+    <h2 class="section-title mb-1">Turn this into a small habit</h2>
+    <p class="card-text mb-3">Edit the wording or frequency below if you want to track it daily.</p>
+    <form method="post" action="{{ url_for('habits.index') }}" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="local_date" class="js-local-date" value="{{ today_local }}">
+      <input type="hidden" name="activity_run_id" value="{{ run_id }}">
+      {% if recommended_practices %}
+        <input type="hidden" name="practice_id" value="{{ recommended_practices[0].id }}">
+      {% endif %}
+      <div class="field">
+        <label class="field-label" for="habit_desc">Habit description</label>
+        <input class="input" id="habit_desc" name="description" type="text" maxlength="120" required
+               value="{{ outcome.habit_suggestion }}">
+      </div>
+      <div class="field">
+        <label class="field-label" for="target_per_week">Target days per week</label>
+        <select class="select" id="target_per_week" name="target_per_week">
+          {% for d in range(1, 8) %}
+            <option value="{{ d }}" {% if d == 5 %}selected{% endif %}>{{ d }} day{{ 's' if d != 1 else '' }} a week</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Save habit &rarr;</button>
+    </form>
+  </div>
+</section>
+{% endif %}
+
+<div class="mt-2">
+  <a href="{{ url_for('discover.index') }}" class="btn btn-secondary btn-block">Continue exploring</a>
+</div>
+{% endblock %}

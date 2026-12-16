@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Habits — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Your habits</h1>
+  <p class="page-sub">Track up to 5 small daily habits. Checking in honestly — including misses — helps you see what really works.</p>
+</div>
+
+{% if habits %}
+  <div class="stack">
+    {% for h in habits %}
+      <article class="card" id="habit-{{ h.id }}">
+        <div class="habit-row habit-row-top">
+          <div class="habit-meta">
+            <h2 class="card-title mb-1">{{ h.description }}</h2>
+            <div class="inline-row">
+              <span class="pill pill-sky">Target: {{ h.target_per_week }}x / week</span>
+              <span class="pill pill-sage">This week: {{ h.this_week_done }} / {{ h.target_per_week }}</span>
+              {% if h.practice_title %}
+                <a href="{{ url_for('practise.run', slug=h.practice_slug) }}" class="pill pill-lavender">Practice: {{ h.practice_title }}</a>
+              {% endif %}
+            </div>
+          </div>
+          <form method="post" action="{{ url_for('habits.archive', habit_id=h.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-secondary btn-sm">Archive</button>
+          </form>
+        </div>
+
+        <div class="habit-days-box">
+          <div class="field-label mb-2">Check-ins (today &amp; last 3 days)</div>
+          <div class="stack stack-sm">
+            {% for day in h.recent_days %}
+              <div class="habit-row habit-day-row">
+                <div class="inline-row">
+                  <strong>{{ day.label }}</strong>
+                  <span class="field-hint">{{ day.date }}</span>
+                  {% if day.status == 'done' %}
+                    <span class="pill pill-sage">Done</span>
+                  {% elif day.status == 'missed' %}
+                    <span class="pill pill-peach">Missed{% if day.miss_reason %} ({{ day.miss_reason_label }}){% endif %}</span>
+                  {% else %}
+                    <span class="pill">Not logged</span>
+                  {% endif %}
+                </div>
+
+                <div class="habit-actions">
+                  <form method="post" action="{{ url_for('habits.checkin', habit_id=h.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="local_date" value="{{ day.date }}">
+                    <input type="hidden" name="status" value="done">
+                    <button type="submit" class="btn {{ 'btn-primary' if day.status == 'done' else 'btn-secondary' }} btn-sm">Done</button>
+                  </form>
+
+                  <form method="post" action="{{ url_for('habits.checkin', habit_id=h.id) }}" class="inline-row">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="local_date" value="{{ day.date }}">
+                    <input type="hidden" name="status" value="missed">
+                    <select class="select select-compact" name="miss_reason" aria-label="Optional reason for {{ day.date }}">
+                      <option value="">Reason (optional)</option>
+                      {% for val, lbl in strings.MISS_REASONS %}
+                        <option value="{{ val }}" {% if day.miss_reason == val %}selected{% endif %}>{{ lbl }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn {{ 'btn-soft' if day.status == 'missed' else 'btn-secondary' }} btn-sm">Missed</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card card-sky">
+    <p class="m-0"><strong>You haven't added a habit yet.</strong></p>
+    <p class="card-text mt-1">Pick one tiny, realistic step below — for example, 2 minutes of calming breath before studying.</p>
+  </div>
+{% endif %}
+
+<section class="section">
+  <div class="card">
+    <h2 class="section-title mb-2">Add a new habit</h2>
+    {% if habits|length >= 5 %}
+      <p class="field-hint m-0">You already have 5 active habits (the maximum, so things stay manageable). Archive one above before adding another.</p>
+    {% else %}
+      <form method="post" action="{{ url_for('habits.index') }}" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="local_date" class="js-local-date" value="{{ today_local }}">
+
+        <div class="field">
+          <label class="field-label" for="description">What is the habit?</label>
+          <input class="input" id="description" name="description" type="text" maxlength="120" required
+                 placeholder="e.g. Two minutes of breathing before each study block">
+          <span class="field-hint">Up to 120 characters. Make it specific and small.</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" for="target_per_week">Target days per week</label>
+            <select class="select" id="target_per_week" name="target_per_week">
+              {% for d in range(1, 8) %}
+                <option value="{{ d }}" {% if d == 5 %}selected{% endif %}>{{ d }} day{{ 's' if d != 1 else '' }} / week</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="practice_id">Linked practice (optional)</label>
+            <select class="select" id="practice_id" name="practice_id">
+              <option value="">None</option>
+              {% for p in practices %}
+                <option value="{{ p.id }}">{{ p.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Create habit &rarr;</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

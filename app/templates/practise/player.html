@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}{{ practice.title }} — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="mb-2">
+  <a href="{{ url_for('practise.index') }}" class="text-link">&larr; Back to Practise</a>
+</div>
+
+<div class="player-canvas" id="practice-player"
+     data-type="{{ practice.practice_type }}"
+     data-definition='{{ definition_json|tojson }}'>
+
+  <span class="pill mb-2">{{ strings.PRACTICE_TYPE_LABELS.get(practice.practice_type, practice.practice_type) }} &middot; {{ practice.est_minutes }} min</span>
+  <h1 class="page-title">{{ practice.title }}</h1>
+  <p class="page-sub mb-3">{{ definition.intro }}</p>
+
+  {% if practice.practice_type == 'breathing' %}
+    <div id="breath-stage">
+      <div class="breath-ring" id="breath-ring">
+        <div class="breath-phase" id="breath-phase">Ready</div>
+        <div class="breath-timer" id="breath-timer">00:00</div>
+      </div>
+      <p id="breath-round" class="field-hint mb-2">Round 1 of {{ definition.pattern.rounds }}</p>
+      <div class="inline-row jc-center">
+        <button type="button" class="btn btn-primary" id="breath-toggle">Start breathing</button>
+        <button type="button" class="btn btn-secondary" id="breath-finish">Finish &amp; log</button>
+      </div>
+    </div>
+
+  {% elif practice.practice_type == 'mindfulness' %}
+    <div id="mindfulness-stage" class="card player-inner">
+      <div class="inline-row jc-between mb-2">
+        <span class="pill pill-lavender" id="mind-step-label">Step 1 of {{ definition.steps|length }}</span>
+        <span class="breath-timer mind-timer" id="mind-timer">00:{{ '%02d' % definition.steps[0].seconds }}</span>
+      </div>
+      <p id="mind-text" class="card-title mb-3">{{ definition.steps[0].text }}</p>
+      <div class="inline-row">
+        <button type="button" class="btn btn-primary btn-sm" id="mind-toggle">Start timer</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="mind-skip">Skip step &rarr;</button>
+      </div>
+    </div>
+
+  {% else %}
+    <form method="post" action="{{ url_for('practise.log_practice', slug=practice.slug) }}" id="guided-practice-form"
+          class="form-stack player-inner">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="local_date" class="js-local-date" value="{{ today_local }}">
+      <input type="hidden" name="duration_sec" id="js-duration-sec" value="{{ practice.est_minutes * 60 }}">
+
+      <div id="guided-steps-container" class="stack">
+        {% for s in definition.steps %}
+          <div class="card js-guided-step{% if not loop.first %} is-hidden{% endif %}" data-step-index="{{ loop.index0 }}">
+            <div class="inline-row jc-between mb-2">
+              <span class="pill pill-lavender">Prompt {{ loop.index }} of {{ definition.steps|length }}</span>
+            </div>
+            <h2 class="card-title mb-2">{{ s.prompt }}</h2>
+            {% if s.input == 'text' %}
+              <div class="field">
+                <label class="sr-only" for="resp_{{ s.id }}">{{ s.prompt }}</label>
+                <textarea class="textarea" id="resp_{{ s.id }}" name="resp_{{ s.id }}" maxlength="500"
+                          placeholder="Write privately here..."></textarea>
+              </div>
+              <p class="privacy-note mt-1 m-0">Your response stays private.</p>
+            {% elif s.input == 'scale' %}
+              <div class="scale-group" role="radiogroup" aria-label="{{ s.prompt }}">
+                {% for v in range(1, 6) %}
+                  <label class="scale-btn">
+                    <input type="radio" name="resp_{{ s.id }}" value="{{ v }}">
+                    <span>{{ v }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+              <div class="scale-labels">
+                <span>1 &middot; Not at all</span>
+                <span>5 &middot; Very strong</span>
+              </div>
+            {% else %}
+              <p class="field-hint m-0">Take a quiet moment with this question before moving on.</p>
+            {% endif %}
+
+            <div class="inline-row jc-between mt-2">
+              {% if not loop.first %}
+                <button type="button" class="btn btn-secondary btn-sm js-step-prev">&larr; Back</button>
+              {% else %}
+                <span></span>
+              {% endif %}
+              {% if not loop.last %}
+                <button type="button" class="btn btn-primary btn-sm js-step-next">Next &rarr;</button>
+              {% else %}
+                <button type="button" class="btn btn-primary btn-sm js-step-complete">Complete &rarr;</button>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="card player-complete is-hidden" id="guided-complete-card">
+        <div class="step-art step-art-sage" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h2 class="page-title page-title-sm">Well done!</h2>
+        <p class="page-sub mb-3">{{ definition.closing }}</p>
+        <div class="field text-left">
+          <span class="field-label">How helpful was this right now? (optional)</span>
+          <div class="scale-group">
+            {% for v in range(1, 6) %}
+              <label class="scale-btn">
+                <input type="radio" name="helpfulness" value="{{ v }}">
+                <span>{{ v }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          <div class="scale-labels"><span>1 &middot; Not helpful</span><span>5 &middot; Very helpful</span></div>
+        </div>
+        <div class="field text-left mt-2">
+          <label class="field-label" for="practice_note">Optional note</label>
+          <textarea class="textarea" id="practice_note" name="note" maxlength="500" placeholder="Anything you want to remember..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-2">Save practice log &rarr;</button>
+      </div>
+    </form>
+  {% endif %}
+
+  {% if practice.practice_type in ['breathing', 'mindfulness'] %}
+    <form method="post" action="{{ url_for('practise.log_practice', slug=practice.slug) }}"
+          id="timed-complete-card" class="card form-stack player-complete is-hidden">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="local_date" class="js-local-date" value="{{ today_local }}">
+      <input type="hidden" name="duration_sec" id="js-timed-duration-sec" value="{{ practice.est_minutes * 60 }}">
+      <div class="step-art step-art-sage" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2 class="page-title page-title-sm">Well done!</h2>
+      <p class="m-0">{{ definition.closing }}</p>
+      <div class="card card-lavender text-left">
+        <strong>Keep going</strong>
+        <p class="card-text mt-1">Small steps create big change.</p>
+      </div>
+      <div class="field text-left">
+        <span class="field-label">How helpful was this? (optional)</span>
+        <div class="scale-group">
+          {% for v in range(1, 6) %}
+            <label class="scale-btn">
+              <input type="radio" name="helpfulness" value="{{ v }}">
+              <span>{{ v }}</span>
+            </label>
+          {% endfor %}
+        </div>
+        <div class="scale-labels"><span>1 &middot; Not helpful</span><span>5 &middot; Very helpful</span></div>
+      </div>
+      <div class="field text-left">
+        <label class="field-label" for="timed_note">Optional note</label>
+        <textarea class="textarea" id="timed_note" name="note" maxlength="500" placeholder="Optional private note..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Save &amp; back to Home &rarr;</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{
+  "slug": "five-senses-pause",
+  "title": "Five-senses pause",
+  "summary": "A short grounding check-in using sight, touch, sound, smell, and taste.",
+  "topic": "exam-anxiety",
+  "practice_type": "mindfulness",
+  "est_minutes": 3,
+  "status": "published",
+  "definition": {
+    "version": 1,
+    "intro": "Bring your attention gently into the room around you, one sense at a time.",
+    "closing": "Pause for one steady breath before returning to what matters next.",
+    "steps": [
+      {"text": "Name five things you can see around you.", "seconds": 30},
+      {"text": "Name four things you can feel, such as your feet on the floor.", "seconds": 30},
+      {"text": "Name three things you can hear.", "seconds": 30},
+      {"text": "Name two things you can smell.", "seconds": 30},
+      {"text": "Take one slow breath and name one thing you can taste.", "seconds": 30}
+    ]
+  }
+}

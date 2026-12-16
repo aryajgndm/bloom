@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Research CSV Export — Admin{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">De-identified research export</h1>
+  <p class="page-sub">Includes only participants with <code>consent_research = 1</code> and <code>is_demo = 0</code>. Never includes usernames, nicknames, or free-text answers.</p>
+</div>
+
+<div class="grid-2">
+  {% for tbl in export_tables %}
+    <div class="card">
+      <h2 class="card-title mb-1"><code>{{ tbl.filename }}</code></h2>
+      <p class="field-hint mb-3 m-0">{{ tbl.columns }}</p>
+      <a href="{{ url_for('export.download_csv', table_name=tbl.name) }}" class="btn btn-primary btn-sm">Download CSV &darr;</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

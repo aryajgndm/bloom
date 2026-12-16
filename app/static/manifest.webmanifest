@@ -1,0 +1,16 @@
+{
+  "name": "InspireMinds Bloom",
+  "short_name": "InspireMinds Bloom",
+  "description": "Self-discovery and daily habit support for college students.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9FD",
+  "theme_color": "#FAF9FD",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

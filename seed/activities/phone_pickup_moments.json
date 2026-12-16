@@ -1,0 +1,135 @@
+{
+  "slug": "phone-pickup-moments",
+  "title": "Four phone pick-up moments",
+  "summary": "Four everyday moments that show what usually sets off your phone pick-ups.",
+  "topic": "phone-habits",
+  "activity_type": "experiment",
+  "est_minutes": 6,
+  "status": "published",
+  "definition": {
+    "version": 1,
+    "steps": [
+      {
+        "id": "intro",
+        "type": "info",
+        "body": "Think about a normal study day. We will walk through four moments. Pick what is closest to what you would really do. There are no right answers."
+      },
+      {
+        "id": "waiting",
+        "type": "choice",
+        "prompt": "You are waiting five minutes (a queue, a lift, a class starting late). What happens?",
+        "options": [
+          {"id": "autopilot", "label": "My hand reaches for my phone before I decide", "tags": {"habit": 2}},
+          {"id": "bored", "label": "I pick it up because I am bored", "tags": {"boredom": 2}},
+          {"id": "check_in", "label": "I check messages in case someone needs me", "tags": {"social": 2}},
+          {"id": "look_around", "label": "I look around or let my mind wander", "tags": {"aware": 2}}
+        ],
+        "reflect": [
+          {"id": "trigger", "prompt": "What triggered this?"},
+          {"id": "gain", "prompt": "What did you get from it?"}
+        ]
+      },
+      {
+        "id": "stuck",
+        "type": "choice",
+        "prompt": "You feel stuck on an assignment. What do you do?",
+        "options": [
+          {"id": "app_break", "label": "Open an app for a quick break that turns into twenty minutes", "tags": {"stress": 2}},
+          {"id": "fill_gap", "label": "Switch to something easier on my phone", "tags": {"boredom": 1, "stress": 1}},
+          {"id": "ping_check", "label": "Check notifications just in case", "tags": {"social": 1, "habit": 1}},
+          {"id": "stretch", "label": "Stand up, stretch, then come back", "tags": {"aware": 2}}
+        ],
+        "reflect": [
+          {"id": "cost", "prompt": "What did it cost you?"}
+        ]
+      },
+      {
+        "id": "buzz",
+        "type": "choice",
+        "prompt": "A notification buzzes while you are studying.",
+        "options": [
+          {"id": "look_now", "label": "I look immediately", "tags": {"habit": 2}},
+          {"id": "fomo", "label": "I look because I do not want to miss something", "tags": {"social": 2}},
+          {"id": "look_scroll", "label": "I look, then keep scrolling", "tags": {"boredom": 1, "habit": 1}},
+          {"id": "wait_break", "label": "I leave it until my next break", "tags": {"aware": 2}}
+        ],
+        "reflect": [
+          {"id": "unobserved", "prompt": "Would you choose the same if nobody were watching?"}
+        ]
+      },
+      {
+        "id": "bedtime",
+        "type": "choice",
+        "prompt": "It is late and you are in bed with the lights off.",
+        "options": [
+          {"id": "wind_down", "label": "I scroll to wind down", "tags": {"stress": 1, "habit": 1}},
+          {"id": "not_sleepy", "label": "I scroll because I am not sleepy and have nothing else to do", "tags": {"boredom": 2}},
+          {"id": "chat_end", "label": "I reply to chats until they stop", "tags": {"social": 2}},
+          {"id": "put_away", "label": "I put the phone away on purpose", "tags": {"aware": 2}}
+        ],
+        "reflect": [
+          {"id": "next_time", "prompt": "What could help you choose differently next time?"}
+        ]
+      },
+      {
+        "id": "autopilot_level",
+        "type": "scale",
+        "prompt": "On a typical study day, how often do you pick up your phone without meaning to?",
+        "min_label": "Rarely",
+        "max_label": "Very often"
+      },
+      {
+        "id": "most_me",
+        "type": "reflect",
+        "prompt": "Which moment felt most like you, and why?"
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "autopilot_pattern",
+        "when": {"tag": "habit", "min": 1},
+        "title": "Your phone use often runs on autopilot",
+        "summary": "Many pick-ups happen before you decide. Noticing the urge is the first step to choosing.",
+        "next_step": "Try the notice-and-pause practice when you feel the pull.",
+        "practices": ["notice-pause", "phone-trigger-journal"],
+        "habit_suggestion": "Phone out of reach during study blocks"
+      },
+      {
+        "id": "boredom_pattern",
+        "when": {"tag": "boredom", "min": 1},
+        "title": "You reach for your phone to fill gaps",
+        "summary": "Small gaps get filled before your mind can wander. Planned gaps can feel more restful.",
+        "next_step": "Choose one daily gap to leave phone-free.",
+        "practices": ["notice-pause", "phone-trigger-journal"],
+        "habit_suggestion": "One phone-free gap each day, such as the walk to class"
+      },
+      {
+        "id": "stress_pattern",
+        "when": {"tag": "stress", "min": 1},
+        "title": "You use your phone to take the edge off",
+        "summary": "Scrolling softens stress for a moment but rarely solves it. A calming reset can do that job.",
+        "next_step": "Try the calming breath when you feel the pull.",
+        "practices": ["calming-breath", "notice-pause"],
+        "habit_suggestion": "Two minutes of calming breath before opening any app when stuck"
+      },
+      {
+        "id": "social_pattern",
+        "when": {"tag": "social", "min": 1},
+        "title": "You stay connected so you do not miss out",
+        "summary": "Staying reachable matters to you. Set times can protect your focus without losing touch.",
+        "next_step": "Check messages at set times instead.",
+        "practices": ["notice-pause", "phone-trigger-journal"],
+        "habit_suggestion": "Check messages only at each study break"
+      },
+      {
+        "id": "aware_default",
+        "default": true,
+        "title": "You already notice your pick-ups",
+        "summary": "You often make deliberate choices about your phone. Keep the habit that works.",
+        "next_step": "Log the pick-ups you did not plan.",
+        "practices": ["phone-trigger-journal"],
+        "habit_suggestion": "One planned phone-free hour each day"
+      }
+    ]
+  }
+}

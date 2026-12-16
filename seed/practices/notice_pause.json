@@ -1,0 +1,20 @@
+{
+  "slug": "notice-pause",
+  "title": "Notice and pause",
+  "summary": "A 2-minute pause to notice the pull to pick up your phone without acting on it.",
+  "topic": "phone-habits",
+  "practice_type": "mindfulness",
+  "est_minutes": 2,
+  "status": "published",
+  "definition": {
+    "version": 1,
+    "intro": "Try this when you notice your hand reaching for your phone without deciding to.",
+    "closing": "You noticed the urge and stayed in the driver's seat.",
+    "steps": [
+      {"text": "Put your phone face down and notice the urge to pick it up.", "seconds": 20},
+      {"text": "Notice where you feel the urge in your body.", "seconds": 20},
+      {"text": "Let the urge rise and fall without acting on it.", "seconds": 30},
+      {"text": "Take three slow breaths.", "seconds": 20}
+    ]
+  }
+}

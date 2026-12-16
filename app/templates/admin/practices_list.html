@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Admin Practices — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="section-head mb-3">
+  <div>
+    <h1 class="page-title">Practices</h1>
+    <p class="page-sub">Manage breathing, mindfulness, release, regulation, and journalling practices.</p>
+  </div>
+  <a href="{{ url_for('admin.practice_new') }}" class="btn btn-primary btn-sm">+ New practice</a>
+</div>
+
+<div class="stack">
+  {% for p in practices %}
+    <div class="card">
+      <div class="habit-row">
+        <div>
+          <div class="inline-row mb-1">
+            <span class="pill {{ 'pill-sage' if p.status == 'published' else 'pill-peach' }}">{{ p.status|capitalize }}</span>
+            <span class="pill pill-lavender">{{ p.practice_type }}</span>
+            {% if p.topic_name %}<span class="pill">{{ p.topic_name }}</span>{% endif %}
+          </div>
+          <h2 class="card-title mb-1">{{ p.title }}</h2>
+          <p class="field-hint m-0"><code>{{ p.slug }}</code> &middot; {{ p.est_minutes }} min</p>
+        </div>
+
+        <div class="habit-actions">
+          <a href="{{ url_for('admin.practice_edit', practice_id=p.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+          <form method="post" action="{{ url_for('admin.practice_duplicate', practice_id=p.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-secondary btn-sm">Duplicate</button>
+          </form>
+          {% if p.status == 'draft' %}
+            <form method="post" action="{{ url_for('admin.practice_publish', practice_id=p.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-primary btn-sm">Publish</button>
+            </form>
+          {% else %}
+            <form method="post" action="{{ url_for('admin.practice_unpublish', practice_id=p.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-secondary btn-sm">Unpublish</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

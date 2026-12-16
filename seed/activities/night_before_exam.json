@@ -1,0 +1,137 @@
+{
+  "slug": "night-before-exam",
+  "title": "The night before your exam",
+  "summary": "A short scenario about the night before an exam, to notice how you respond to pressure.",
+  "topic": "exam-anxiety",
+  "activity_type": "scenario",
+  "est_minutes": 5,
+  "status": "published",
+  "definition": {
+    "version": 1,
+    "steps": [
+      {
+        "id": "setup",
+        "type": "info",
+        "body": "It is 10 pm. Your exam is at 9 am tomorrow and you have covered about 60% of the syllabus. Your phone buzzes."
+      },
+      {
+        "id": "first_move",
+        "type": "choice",
+        "prompt": "What do you do first?",
+        "options": [
+          {
+            "id": "keep_going",
+            "label": "Keep studying until I cannot focus any more",
+            "tags": {"overdrive": 2}
+          },
+          {
+            "id": "scroll",
+            "label": "Check my phone and scroll for a while",
+            "tags": {"avoidance": 2}
+          },
+          {
+            "id": "worst_case",
+            "label": "Imagine all the ways tomorrow could go wrong",
+            "tags": {"spiral": 2}
+          },
+          {
+            "id": "plan_hour",
+            "label": "Pick the three most important topics and plan the next hour",
+            "tags": {"grounded": 2}
+          }
+        ],
+        "reflect": [
+          {"id": "why_choice", "prompt": "What made you choose that option?"},
+          {"id": "unobserved", "prompt": "Would you choose the same if nobody were watching?"},
+          {"id": "next_time", "prompt": "What could help you choose differently next time?"}
+        ]
+      },
+      {
+        "id": "late_info",
+        "type": "info",
+        "body": "It is 11 pm and one topic still feels shaky. A friend messages to ask if you feel ready."
+      },
+      {
+        "id": "reply",
+        "type": "choice",
+        "prompt": "How do you reply?",
+        "options": [
+          {
+            "id": "say_fine",
+            "label": "Say I am fine and stop replying",
+            "tags": {"avoidance": 1}
+          },
+          {
+            "id": "list_doom",
+            "label": "Say I am doomed and list everything I do not know",
+            "tags": {"spiral": 1}
+          },
+          {
+            "id": "keep_grinding",
+            "label": "Say I am studying more and carry on",
+            "tags": {"overdrive": 1}
+          },
+          {
+            "id": "be_honest",
+            "label": "Be honest that I am nervous and ask how they are",
+            "tags": {"grounded": 2}
+          }
+        ],
+        "reflect": [
+          {"id": "feeling_before", "prompt": "What were you feeling just before you chose this?"},
+          {"id": "tell_friend", "prompt": "What would you tell a friend in this spot?"}
+        ]
+      },
+      {
+        "id": "fear_level",
+        "type": "scale",
+        "prompt": "How much does fear of failing show up for you in exam weeks?",
+        "min_label": "Hardly",
+        "max_label": "A lot"
+      },
+      {
+        "id": "what_helps",
+        "type": "reflect",
+        "prompt": "Name one thing you do when you feel this way that helps, and one that does not."
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "avoidance_pattern",
+        "when": {"tag": "avoidance", "min": 1},
+        "title": "You tend to step away when pressure rises",
+        "summary": "Scrolling or switching off gives quick relief, but the worry is still waiting. A short reset you choose on purpose can make starting easier.",
+        "next_step": "Try the calming breath before your next study block.",
+        "practices": ["calming-breath", "five-senses-pause"],
+        "habit_suggestion": "Two minutes of calming breath before each study block"
+      },
+      {
+        "id": "overdrive_pattern",
+        "when": {"tag": "overdrive", "min": 1},
+        "title": "You tend to push harder when pressure rises",
+        "summary": "Pushing through can feel responsible, but tired minds learn less. Short pauses help you keep going for longer.",
+        "next_step": "Add a two-minute pause between study blocks.",
+        "practices": ["calming-breath", "release-pressure"],
+        "habit_suggestion": "A two-minute pause between study blocks"
+      },
+      {
+        "id": "spiral_pattern",
+        "when": {"tag": "spiral", "min": 1},
+        "title": "Your mind tends to run ahead to the worst case",
+        "summary": "Imagining everything that could go wrong feels like preparing, but it uses energy you need for studying. Naming the worry and choosing one next step can shrink it.",
+        "next_step": "Try the name-it-and-reframe practice before you study.",
+        "practices": ["name-it-reframe", "calming-breath"],
+        "habit_suggestion": "Write the worry and one next step before I start studying"
+      },
+      {
+        "id": "grounded_default",
+        "default": true,
+        "title": "You already have steady habits to build on",
+        "summary": "You made some calm, practical choices. The next step is making them regular so they hold up in exam weeks.",
+        "next_step": "Close each study day with a short journal.",
+        "practices": ["evening-journal", "calming-breath"],
+        "habit_suggestion": "Five-minute evening journal after studying"
+      }
+    ]
+  }
+}

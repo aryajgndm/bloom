@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}{{ activity_title }} — Step {{ step_num + 1 }}{% endblock %}
+{% block content %}
+<div class="step-bar">
+  {% if step_num > 0 %}
+    <a href="{{ url_for('discover.step', run_id=run_id, step_num=step_num - 1) }}" class="icon-circle" aria-label="Previous step">&larr;</a>
+  {% else %}
+    <a href="{{ url_for('discover.index') }}" class="icon-circle" aria-label="Back to Discover">&larr;</a>
+  {% endif %}
+  <progress class="step-progress" value="{{ step_num + 1 }}" max="{{ total_steps }}" aria-label="Step {{ step_num + 1 }} of {{ total_steps }}"></progress>
+  <span class="field-hint">{{ step_num + 1 }} / {{ total_steps }}</span>
+</div>
+
+{% if is_preview %}
+  <div class="alert alert-info">Admin preview mode — nothing is saved.</div>
+{% endif %}
+
+<div class="card card-lg step-card">
+  {% if step.type == 'info' %}
+    <div class="step-art" aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+    </div>
+    {% if step.title %}
+      <h1 class="page-title text-center">{{ step.title }}</h1>
+    {% endif %}
+    <p class="text-center m-0">{{ step.body }}</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary btn-block">Next &rarr;</button>
+    </form>
+
+  {% elif step.type == 'choice' %}
+    <h1 class="page-title page-title-sm">{{ step.prompt }}</h1>
+    <form method="post" class="form-stack" id="choice-step-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="option-list">
+        {% for opt in step.options %}
+          <label class="option-card">
+            <input type="radio" name="value" value="{{ opt.id }}" required
+                   {% if saved_answer.get('value') == opt.id %}checked{% endif %}>
+            <span>{{ opt.label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+
+      {% if step.reflect %}
+        <div id="inline-reflect-box" class="form-stack inline-reflect{% if not saved_answer.get('value') %} is-hidden{% endif %}">
+          <div class="inline-row">
+            <span class="pill pill-lavender">Pause and reflect</span>
+            <span class="privacy-note">Optional &amp; private</span>
+          </div>
+          {% for r in step.reflect %}
+            <div class="field">
+              <label class="field-label" for="reflect_{{ r.id }}">{{ r.prompt }}</label>
+              <textarea class="textarea" id="reflect_{{ r.id }}" name="reflect_{{ r.id }}" maxlength="500"
+                        placeholder="Type here...">{{ saved_answer.get('reflections', {}).get(r.id, '') }}</textarea>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary btn-block">Continue &rarr;</button>
+    </form>
+
+  {% elif step.type == 'reflect' %}
+    <div class="step-art" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    </div>
+    <h1 class="page-title page-title-sm text-center">{{ step.prompt }}</h1>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label class="sr-only" for="reflect_value">Your reflection</label>
+        <textarea class="textarea" id="reflect_value" name="value" maxlength="500" placeholder="Type here...">{{ saved_answer.get('value', '') }}</textarea>
+      </div>
+      <p class="privacy-note m-0">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Your reflections are private</span>
+      </p>
+      <button type="submit" class="btn btn-primary btn-block">Save reflection &rarr;</button>
+    </form>
+
+  {% elif step.type == 'scale' %}
+    <h1 class="page-title page-title-sm">{{ step.prompt }}</h1>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div>
+        <div class="scale-group" role="radiogroup" aria-label="{{ step.prompt }}">
+          {% for v in range(1, 6) %}
+            <label class="scale-btn">
+              <input type="radio" name="value" value="{{ v }}" required
+                     {% if saved_answer.get('value')|string == v|string %}checked{% endif %}>
+              <span>{{ v }}</span>
+            </label>
+          {% endfor %}
+        </div>
+        <div class="scale-labels">
+          <span>1 &middot; {{ step.min_label }}</span>
+          <span>5 &middot; {{ step.max_label }}</span>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Continue &rarr;</button>
+    </form>
+
+  {% elif step.type == 'quiz' %}
+    <span class="pill pill-lavender">Quick check</span>
+    <h1 class="page-title page-title-sm">{{ step.prompt }}</h1>
+
+    {% if quiz_feedback %}
+      <div class="alert {{ 'alert-success' if quiz_feedback.is_correct else 'alert-info' }}" role="status">
+        <strong>{{ 'Correct!' if quiz_feedback.is_correct else 'Not quite — here is the key idea:' }}</strong>
+        <p class="m-0">{{ step.explanation }}</p>
+      </div>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="advance" value="1">
+        <button type="submit" class="btn btn-primary btn-block">Next &rarr;</button>
+      </form>
+    {% else %}
+      <form method="post" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="option-list">
+          {% for opt in display_options %}
+            <label class="option-card">
+              <input type="radio" name="value" value="{{ opt.id }}" required>
+              <span>{{ opt.label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Check answer</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

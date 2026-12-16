@@ -1,0 +1,22 @@
+{
+  "slug": "release-pressure",
+  "title": "Release exercise, inspired by the Sedona Method",
+  "summary": "Guided reflection questions to soften exam pressure. Inspired by the Sedona Method, not a treatment.",
+  "topic": "exam-anxiety",
+  "practice_type": "release",
+  "est_minutes": 4,
+  "status": "published",
+  "definition": {
+    "version": 1,
+    "intro": "This is a self-reflection exercise inspired by the Sedona Method, not a medical or clinical treatment. Move at a comfortable pace.",
+    "closing": "Whatever shifted — even a little — notice that you can pause and choose your next step.",
+    "steps": [
+      {"id": "feel", "prompt": "Notice what you feel right now and where you feel it in your body.", "input": "text"},
+      {"id": "allow", "prompt": "Could you allow this feeling to be here, just for this moment?", "input": "none"},
+      {"id": "soften", "prompt": "Could you let it soften a little?", "input": "none"},
+      {"id": "willing", "prompt": "Would you be willing to?", "input": "none"},
+      {"id": "when", "prompt": "When? You can choose now.", "input": "none"},
+      {"id": "recheck", "prompt": "How strong is the feeling now?", "input": "scale"}
+    ]
+  }
+}

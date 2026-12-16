@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Weekly check-in — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <span class="pill pill-lavender mb-2">Week of {{ week_start }}</span>
+  <h1 class="page-title">Weekly check-in</h1>
+  <p class="page-sub">A 30-second note on your week. You can update this any time until Sunday.</p>
+</div>
+
+<div class="card">
+  <form method="post" action="{{ url_for('weekly.index') }}" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="local_date" class="js-local-date" value="{{ today_local }}">
+
+    <div class="field">
+      <span class="field-label">How confident do you feel about managing your focus &amp; habits this week?</span>
+      <div class="scale-group" role="radiogroup" aria-label="Confidence 1 to 5">
+        {% for v in range(1, 6) %}
+          <label class="scale-btn">
+            <input type="radio" name="confidence" value="{{ v }}" required
+                   {% if existing and existing.confidence == v %}checked{% endif %}>
+            <span>{{ v }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      <div class="scale-labels">
+        <span>1 &middot; Low</span>
+        <span>5 &middot; Very confident</span>
+      </div>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" name="exam_week" value="1" {% if existing and existing.exam_week %}checked{% endif %}>
+      <span>
+        <strong>This is an exam or major deadline week</strong><br>
+        <span class="field-hint">Helps explain natural dips on your 8-week progress chart.</span>
+      </span>
+    </label>
+
+    <div class="field">
+      <label class="field-label" for="screen_minutes">Optional: average daily phone screen time (minutes)</label>
+      <input class="input" id="screen_minutes" name="screen_minutes" type="number" min="0" max="1440"
+             value="{{ existing.screen_minutes if existing and existing.screen_minutes is not none else '' }}"
+             placeholder="e.g. 210">
+      <span class="field-hint">Leave blank if you prefer not to enter it. No device tracking is used.</span>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Save weekly check-in &rarr;</button>
+  </form>
+</div>
+{% endblock %}

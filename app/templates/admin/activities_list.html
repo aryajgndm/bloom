@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Admin Activities — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="section-head mb-3">
+  <div>
+    <h1 class="page-title">Activities</h1>
+    <p class="page-sub">Create, edit, preview, duplicate, and publish awareness activities.</p>
+  </div>
+  <a href="{{ url_for('admin.activity_new') }}" class="btn btn-primary btn-sm">+ New activity</a>
+</div>
+
+<div class="stack">
+  {% for act in activities %}
+    <div class="card">
+      <div class="habit-row">
+        <div>
+          <div class="inline-row mb-1">
+            <span class="pill {{ 'pill-sage' if act.status == 'published' else 'pill-peach' }}">{{ act.status|capitalize }}</span>
+            <span class="pill pill-lavender">{{ act.activity_type }}</span>
+            {% if act.topic_name %}<span class="pill">{{ act.topic_name }}</span>{% endif %}
+          </div>
+          <h2 class="card-title mb-1">{{ act.title }}</h2>
+          <p class="field-hint m-0"><code>{{ act.slug }}</code> &middot; {{ act.est_minutes }} min</p>
+        </div>
+
+        <div class="habit-actions">
+          <a href="{{ url_for('admin.activity_edit', activity_id=act.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+          <a href="{{ url_for('admin.activity_preview', activity_id=act.id) }}" class="btn btn-secondary btn-sm">Preview</a>
+          <form method="post" action="{{ url_for('admin.activity_duplicate', activity_id=act.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-secondary btn-sm">Duplicate</button>
+          </form>
+          {% if act.status == 'draft' %}
+            <form method="post" action="{{ url_for('admin.activity_publish', activity_id=act.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-primary btn-sm">Publish</button>
+            </form>
+          {% else %}
+            <form method="post" action="{{ url_for('admin.activity_unpublish', activity_id=act.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-secondary btn-sm">Unpublish</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

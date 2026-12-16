@@ -1,0 +1,19 @@
+{
+  "slug": "evening-journal",
+  "title": "Evening journal",
+  "summary": "Three private prompts to close out a study day calmly.",
+  "topic": "exam-anxiety",
+  "practice_type": "journal",
+  "est_minutes": 5,
+  "status": "published",
+  "definition": {
+    "version": 1,
+    "intro": "Take five quiet minutes to close your study day. Everything here stays private to you.",
+    "closing": "Rest well — tomorrow is a fresh start.",
+    "steps": [
+      {"id": "went_well", "prompt": "What went well today?", "input": "text"},
+      {"id": "hard", "prompt": "What was hard?", "input": "text"},
+      {"id": "tomorrow", "prompt": "What is one thing I will do tomorrow?", "input": "text"}
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit practice' if practice else 'New practice' }} — Admin{% endblock %}
+{% block content %}
+<div class="mb-2">
+  <a href="{{ url_for('admin.practices_list') }}" class="text-link">&larr; Back to practices</a>
+</div>
+
+<div class="page-head">
+  <h1 class="page-title">{{ 'Edit practice' if practice else 'Create practice' }}</h1>
+</div>
+
+<form method="post" id="practice-builder-form" class="form-stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="card form-stack">
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label" for="title">Title</label>
+        <input class="input" id="title" name="title" type="text" required maxlength="120" value="{{ form.title }}">
+      </div>
+      <div class="field">
+        <label class="field-label" for="slug">Slug</label>
+        <input class="input" id="slug" name="slug" type="text" required pattern="[a-z0-9-]+" value="{{ form.slug }}">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label" for="summary">Summary</label>
+      <textarea class="textarea textarea-sm" id="summary" name="summary" required maxlength="600">{{ form.summary }}</textarea>
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label class="field-label" for="topic_id">Topic</label>
+        <select class="select" id="topic_id" name="topic_id">
+          {% for t in topics %}
+            <option value="{{ t.id }}" {% if form.topic_id|string == t.id|string %}selected{% endif %}>{{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="practice_type">Practice type</label>
+        <select class="select" id="practice_type" name="practice_type">
+          {% for ptype in ['breathing', 'mindfulness', 'release', 'journal', 'regulation'] %}
+            <option value="{{ ptype }}" {% if form.practice_type == ptype %}selected{% endif %}>{{ ptype }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="est_minutes">Est. minutes</label>
+        <input class="input" id="est_minutes" name="est_minutes" type="number" min="1" max="60" value="{{ form.est_minutes }}">
+      </div>
+    </div>
+  </div>
+
+  <div class="card form-stack" id="practice-definition-builder">
+    <h2 class="section-title">Practice structure</h2>
+    <div class="field">
+      <label class="field-label" for="p_intro">Intro copy</label>
+      <textarea class="textarea textarea-sm" id="p_intro"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label" for="p_closing">Closing copy</label>
+      <textarea class="textarea textarea-sm" id="p_closing"></textarea>
+    </div>
+    <div id="practice-type-fields" class="stack"></div>
+  </div>
+
+  <div class="card">
+    <label class="check-row check-row-plain">
+      <input type="checkbox" id="practice-raw-toggle" name="use_raw_json" value="1">
+      <span><strong>Advanced: edit raw definition JSON directly</strong></span>
+    </label>
+    <div id="practice-raw-wrap" class="is-hidden mt-2">
+      <textarea class="textarea textarea-code" id="definition_json" name="definition_json">{{ definition_json }}</textarea>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Save practice</button>
+</form>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='admin.js') }}" defer></script>
+{% endblock %}

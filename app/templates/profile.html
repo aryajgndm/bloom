@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; Privacy — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Profile &amp; privacy</h1>
+  <p class="page-sub">Manage your nickname, study year, research consent, or delete your account.</p>
+</div>
+
+<div class="stack">
+  <div class="card">
+    <h2 class="section-title mb-2">Account details</h2>
+    <form method="post" action="{{ url_for('auth.profile') }}" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <span class="field-label">Username</span>
+        <input class="input" type="text" value="{{ g.user.username }}" disabled>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="nickname">Nickname</label>
+        <input class="input" id="nickname" name="nickname" type="text" required maxlength="40" value="{{ g.user.nickname }}">
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="year_of_study">Year of study</label>
+        <select class="select" id="year_of_study" name="year_of_study">
+          <option value="">Prefer not to say</option>
+          {% for yr in range(1, 7) %}
+            <option value="{{ yr }}" {% if g.user.year_of_study == yr %}selected{% endif %}>Year {{ yr }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" name="consent_research" value="1" {% if g.user.consent_research %}checked{% endif %}>
+        <span>
+          <strong>Include my de-identified counts in InspireMinds pilot research</strong><br>
+          <span class="field-hint">You can opt in or out at any time. Reflection and journal text are never exported.</span>
+        </span>
+      </label>
+
+      <button type="submit" class="btn btn-primary">Save changes</button>
+    </form>
+  </div>
+
+  <div class="card card-danger">
+    <h2 class="section-title mb-1">Delete my account and data</h2>
+    <p class="field-hint mb-2 m-0">
+      This permanently deletes your account, activity runs, private reflections, practice logs, habits, habit check-ins, and weekly check-ins. It cannot be undone.
+    </p>
+    <form method="post" action="{{ url_for('auth.delete_account') }}" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label class="field-label" for="confirm_password">Confirm with your password</label>
+        <input class="input" id="confirm_password" name="password" type="password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-danger">Permanently delete my account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

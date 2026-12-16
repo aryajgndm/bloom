@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Support is here — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="card card-peach card-lg">
+  <span class="pill mb-2">You are not alone</span>
+  <h1 class="page-title">{{ strings.SAFETY_HEADING }}</h1>
+  <p class="mb-3 m-0">{{ strings.SAFETY_BODY }}</p>
+
+  <div class="card mb-3">
+    <h2 class="section-title mb-1">Free, confidential support</h2>
+    <p class="m-0"><strong>{{ helpline_text }}</strong></p>
+    <p class="field-hint mt-1 m-0">You can also talk to a trusted friend, family member, or campus counsellor.</p>
+  </div>
+
+  <a href="{{ continue_url }}" class="btn btn-primary">{{ strings.SAFETY_CONTINUE_LABEL }} &rarr;</a>
+</div>
+{% endblock %}

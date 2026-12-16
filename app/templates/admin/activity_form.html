@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit activity' if activity else 'New activity' }} — Admin{% endblock %}
+{% block content %}
+<div class="mb-2">
+  <a href="{{ url_for('admin.activities_list') }}" class="text-link">&larr; Back to activities</a>
+</div>
+
+<div class="page-head">
+  <h1 class="page-title">{{ 'Edit activity' if activity else 'Create activity' }}</h1>
+  <p class="page-sub">Use the step and outcome form builder below, or toggle Advanced JSON.</p>
+</div>
+
+<form method="post" id="activity-builder-form" class="form-stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="card form-stack">
+    <h2 class="section-title">Metadata</h2>
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label" for="title">Title</label>
+        <input class="input" id="title" name="title" type="text" required maxlength="120" value="{{ form.title }}">
+      </div>
+      <div class="field">
+        <label class="field-label" for="slug">Slug</label>
+        <input class="input" id="slug" name="slug" type="text" required pattern="[a-z0-9-]+" value="{{ form.slug }}" placeholder="e.g. study-focus-check">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label" for="summary">Summary</label>
+      <textarea class="textarea textarea-sm" id="summary" name="summary" required maxlength="600">{{ form.summary }}</textarea>
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label class="field-label" for="topic_id">Topic</label>
+        <select class="select" id="topic_id" name="topic_id">
+          {% for t in topics %}
+            <option value="{{ t.id }}" {% if form.topic_id|string == t.id|string %}selected{% endif %}>{{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="new_topic_name">Or new topic</label>
+        <input class="input" id="new_topic_name" name="new_topic_name" type="text" placeholder="Optional new topic name">
+      </div>
+      <div class="field">
+        <label class="field-label" for="activity_type">Type</label>
+        <select class="select" id="activity_type" name="activity_type">
+          {% for atype in ['scenario', 'experiment', 'game', 'quiz'] %}
+            <option value="{{ atype }}" {% if form.activity_type == atype %}selected{% endif %}>{{ atype }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="field w-md">
+      <label class="field-label" for="est_minutes">Est. minutes</label>
+      <input class="input" id="est_minutes" name="est_minutes" type="number" min="1" max="60" value="{{ form.est_minutes }}">
+    </div>
+  </div>
+
+  <div class="card form-stack" id="step-builder-card">
+    <div class="section-head">
+      <h2 class="section-title">Steps (max 25)</h2>
+      <div class="inline-row">
+        <button type="button" class="btn btn-secondary btn-sm js-add-step" data-step-type="info">+ Info</button>
+        <button type="button" class="btn btn-secondary btn-sm js-add-step" data-step-type="choice">+ Choice</button>
+        <button type="button" class="btn btn-secondary btn-sm js-add-step" data-step-type="reflect">+ Reflect</button>
+        <button type="button" class="btn btn-secondary btn-sm js-add-step" data-step-type="scale">+ Scale</button>
+        <button type="button" class="btn btn-secondary btn-sm js-add-step" data-step-type="quiz">+ Quiz</button>
+      </div>
+    </div>
+    <div id="steps-builder-list" class="stack"></div>
+  </div>
+
+  <div class="card form-stack" id="outcome-builder-card">
+    <div class="section-head">
+      <h2 class="section-title">Outcomes</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="js-add-outcome">+ Add outcome</button>
+    </div>
+    <p class="field-hint m-0">Include exactly one default outcome (no tag condition). Other outcomes match when a tag reaches min points.</p>
+    <div id="outcomes-builder-list" class="stack"></div>
+  </div>
+
+  <div class="card">
+    <label class="check-row check-row-plain">
+      <input type="checkbox" id="advanced-json-toggle" name="use_raw_json" value="1">
+      <span><strong>Advanced: edit raw definition JSON directly</strong></span>
+    </label>
+    <div id="raw-json-wrap" class="is-hidden mt-2">
+      <textarea class="textarea textarea-code" id="definition_json" name="definition_json">{{ definition_json }}</textarea>
+    </div>
+  </div>
+
+  <input type="hidden" id="published_practices_data" value='{{ published_practices|tojson }}'>
+
+  <div class="inline-row">
+    <button type="submit" class="btn btn-primary">Save activity</button>
+    {% if activity %}
+      <a href="{{ url_for('admin.activity_preview', activity_id=activity.id) }}" class="btn btn-secondary">Preview as participant</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='admin.js') }}" defer></script>
+{% endblock %}

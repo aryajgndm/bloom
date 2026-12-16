@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Before you begin — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <span class="pill pill-lavender mb-2">Privacy &amp; consent</span>
+  <h1 class="page-title">How your space works</h1>
+  <p class="page-sub">Please read this carefully before continuing.</p>
+</div>
+
+<div class="stack">
+  <div class="card card-peach">
+    <p class="m-0"><strong>{{ strings.DISCLAIMER_TEXT }}</strong></p>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title mb-2">What is stored</h2>
+    <ul class="list-clean">
+      <li>Your choices inside activities, practice completion logs, habit check-ins, and weekly check-ins.</li>
+      <li>Your reflection and journal text is stored <strong>privately for you</strong>. Administrators cannot read your reflection or journal entries, and they are never included in exports.</li>
+      <li>Participation is completely voluntary. You can change your research preference or delete your account and all data at any time from your Profile.</li>
+    </ul>
+  </div>
+
+  <form method="post" action="{{ url_for('consent.index') }}" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label class="check-row">
+      <input type="checkbox" name="consent_use" value="1" required>
+      <span>
+        <strong>I understand and agree to use {{ strings.APP_NAME }}</strong><br>
+        <span class="field-hint">Required to save your activities, practices, and habit check-ins.</span>
+      </span>
+    </label>
+
+    <label class="check-row">
+      <input type="checkbox" name="consent_research" value="1">
+      <span>
+        <strong>Optional: include my de-identified counts in InspireMinds pilot research</strong><br>
+        <span class="field-hint">Off by default. Only random IDs, check-in counts, durations, and activity outcomes are exported — never usernames, nicknames, or reflection text.</span>
+      </span>
+    </label>
+
+    <button type="submit" class="btn btn-primary btn-block">Save &amp; continue &rarr;</button>
+  </form>
+</div>
+{% endblock %}

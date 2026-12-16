@@ -1,0 +1,21 @@
+{
+  "slug": "calming-breath",
+  "title": "Calming breath",
+  "summary": "Eight slow breathing rounds (4 in, 6 out) to settle your pace before studying.",
+  "topic": "exam-anxiety",
+  "practice_type": "breathing",
+  "est_minutes": 2,
+  "status": "published",
+  "definition": {
+    "version": 1,
+    "intro": "Sit comfortably and let your shoulders drop. Breathe in through your nose and out slowly through your mouth.",
+    "closing": "Notice how your body feels now and carry that pace into what you do next.",
+    "pattern": {
+      "inhale": 4,
+      "hold_in": 0,
+      "exhale": 6,
+      "hold_out": 0,
+      "rounds": 8
+    }
+  }
+}

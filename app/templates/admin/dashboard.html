@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Admin Overview — {{ strings.APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <span class="pill pill-lavender mb-2">Administrator console</span>
+  <h1 class="page-title">Aggregate overview</h1>
+  <p class="page-sub">High-level programme counts only. Individual reflection and journal text is private and never shown here.</p>
+</div>
+
+<section class="grid-3">
+  <div class="card card-sage">
+    <div class="stat-value">{{ stats.participants }}</div>
+    <div class="stat-label">Registered participants</div>
+  </div>
+  <div class="card card-pink">
+    <div class="stat-value">{{ stats.completed_runs }}</div>
+    <div class="stat-label">Completed activity runs</div>
+  </div>
+  <div class="card card-lavender">
+    <div class="stat-value">{{ stats.practice_logs_total }}</div>
+    <div class="stat-label">Total practice logs</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="card">
+    <h2 class="section-title mb-2">Practice logs per week</h2>
+    {% if weekly_counts %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Week (ISO)</th><th>Practice logs</th></tr>
+          </thead>
+          <tbody>
+            {% for row in weekly_counts %}
+              <tr>
+                <td>{{ row.week_label }}</td>
+                <td>{{ row.log_count }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="m-0">No practice logs recorded yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section grid-2">
+  <a href="{{ url_for('admin.activities_list') }}" class="card card-pink">
+    <strong>Manage activities &rarr;</strong>
+    <p class="field-hint mt-1 m-0">Create, edit, duplicate, preview, and publish scenarios, experiments, games, and quizzes.</p>
+  </a>
+  <a href="{{ url_for('admin.practices_list') }}" class="card card-lavender">
+    <strong>Manage practices &rarr;</strong>
+    <p class="field-hint mt-1 m-0">Edit breathing, mindfulness, release, regulation, and journalling exercises.</p>
+  </a>
+</section>
+{% endblock %}
