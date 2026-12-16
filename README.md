@@ -1,6 +1,6 @@
-# InspireMinds — Personal Growth Framework
+# InspireMinds Bloom
 
-A light, mobile-first, server-rendered web platform for college students combining **Part 1: Awareness** (scenarios, experiments, games, and quizzes with private in-the-moment reflection) and **Part 2: Behaviour Transformation** (guided breathing, mindfulness, Sedona Method-inspired release, emotional regulation, journalling, and 8-week habit tracking).
+A mobile-first, server-rendered web prototype for college students combining **Part 1: Awareness** (scenarios, experiments, games, and quizzes with private in-the-moment reflection) and **Part 2: Behaviour Transformation** (guided breathing, mindfulness, Sedona Method-inspired release, emotional regulation, journalling, and 8-week habit tracking).
 
 > **Framing**: *This app is for self-discovery and practice. It is not therapy, diagnosis or medical advice.*
 
