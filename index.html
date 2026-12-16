@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FAF9FD">
+  <title>InspireMinds Bloom — Understand. Practise. Grow.</title>
+  <link rel="icon" href="./app/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./app/static/app.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="shell-content">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <button type="button" class="theme-switch" id="theme-toggle" role="switch" aria-checked="false" aria-label="Switch to dark mode">
+            <span class="theme-track" aria-hidden="true">
+              <span class="theme-thumb"></span>
+              <span class="theme-ico theme-ico-sun">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              </span>
+              <span class="theme-ico theme-ico-moon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </span>
+            </span>
+          </button>
+
+          <a href="#/" class="brand brand-center">
+            <span class="brand-title"><span class="brand-light">InspireMinds</span> <span class="brand-accent">Bloom</span></span>
+          </a>
+
+          <button type="button" class="menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
+
+        <nav id="mobile-nav" class="nav-drawer" aria-label="Mobile menu">
+          <ul class="nav-list" id="nav-list"></ul>
+        </nav>
+      </header>
+
+      <main class="main-wrap" id="app-root"></main>
+
+      <footer class="site-footer">
+        <p class="m-0">This app is for self-discovery and practice. It is not therapy, diagnosis or medical advice.</p>
+        <div class="site-footer-links">
+          <a href="#/about">About &amp; privacy</a>
+          <a href="#/about#helpline">Helpline support</a>
+          <a href="#/admin">Admin demo</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <script src="./pages_app.js" defer></script>
+</body>
+</html>
