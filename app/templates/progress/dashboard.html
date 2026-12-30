@@ -158,7 +158,7 @@
     <div class="section-head section-head-stack">
       <div>
         <h2 class="section-title">Private reflection history</h2>
-        <p class="field-hint mt-1 m-0">Only visible to you. Searchable by keyword.</p>
+        <p class="field-hint mt-1 m-0">{% if current_user and current_user.is_demo %}Simulated demo entries and personal reflections — private to this demo account.{% else %}Only visible to you. Searchable by keyword.{% endif %}</p>
       </div>
       <form method="get" action="{{ url_for('progress.dashboard') }}" class="search-row">
         {% if selected_habit %}

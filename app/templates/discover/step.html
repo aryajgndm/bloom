@@ -2,10 +2,18 @@
 {% block title %}{{ activity_title }} — Step {{ step_num + 1 }}{% endblock %}
 {% block content %}
 <div class="step-bar">
-  {% if step_num > 0 %}
-    <a href="{{ url_for('discover.step', run_id=run_id, step_num=step_num - 1) }}" class="icon-circle" aria-label="Previous step">&larr;</a>
+  {% if is_preview %}
+    {% if step_num > 0 %}
+      <a href="{{ url_for('admin.activity_preview', activity_id=activity_id, step=step_num - 1) }}" class="icon-circle" aria-label="Previous step">&larr;</a>
+    {% else %}
+      <a href="{{ url_for('admin.activities_list') }}" class="icon-circle" aria-label="Back to Admin Activities">&larr;</a>
+    {% endif %}
   {% else %}
-    <a href="{{ url_for('discover.index') }}" class="icon-circle" aria-label="Back to Discover">&larr;</a>
+    {% if step_num > 0 %}
+      <a href="{{ url_for('discover.step', run_id=run_id, step_num=step_num - 1) }}" class="icon-circle" aria-label="Previous step">&larr;</a>
+    {% else %}
+      <a href="{{ url_for('discover.index') }}" class="icon-circle" aria-label="Back to Discover">&larr;</a>
+    {% endif %}
   {% endif %}
   <progress class="step-progress" value="{{ step_num + 1 }}" max="{{ total_steps }}" aria-label="Step {{ step_num + 1 }} of {{ total_steps }}"></progress>
   <span class="field-hint">{{ step_num + 1 }} / {{ total_steps }}</span>

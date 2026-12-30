@@ -408,36 +408,110 @@ def activity_preview(activity_id: int):
 
     if step_num < 0 or step_num >= len(steps):
         outcome = score_activity(defn, answers)
+        practice_slugs = outcome.get("practices", [])
+        recommended_practices = []
+        if practice_slugs:
+            placeholders = ",".join("?" for _ in practice_slugs)
+            rows = db.execute(
+                f"SELECT * FROM practices WHERE slug IN ({placeholders}) AND status = 'published'",
+                practice_slugs,
+            ).fetchall()
+            by_slug = {r["slug"]: r for r in rows}
+            recommended_practices = [by_slug[s] for s in practice_slugs if s in by_slug]
         session.pop(preview_key, None)
         return render_template(
             "discover/result.html",
             run_id=0,
             activity=act,
             outcome=outcome,
-            recommended_practices=[],
+            recommended_practices=recommended_practices,
             today_local=today_local_str(),
             is_preview=True,
             active_nav="admin_activities",
         )
 
     step_obj = steps[step_num]
+    saved_map = {a.get("step_id"): a for a in answers}
+    saved_answer = saved_map.get(step_obj["id"], {})
+
     if request.method == "POST":
-        val = request.form.get("value") or ""
+        stype = step_obj.get("type")
+        free_texts = []
+
+        if stype == "quiz":
+            if request.form.get("advance") == "1":
+                return redirect(url_for("admin.activity_preview", activity_id=activity_id, step=step_num + 1))
+            chosen_id = (request.form.get("value") or "").strip()
+            valid_opt = next((o for o in step_obj.get("options", []) if o["id"] == chosen_id), None)
+            if valid_opt is None:
+                flash("Please choose an answer.", "error")
+                return redirect(url_for("admin.activity_preview", activity_id=activity_id, step=step_num))
+            entry = {"step_id": step_obj["id"], "value": chosen_id}
+            answers = [a for a in answers if a.get("step_id") != step_obj["id"]]
+            answers.append(entry)
+            session[preview_key] = answers
+            return render_template(
+                "discover/step.html",
+                run_id=0,
+                activity_id=activity_id,
+                activity_title=act["title"],
+                step=step_obj,
+                step_num=step_num,
+                total_steps=len(steps),
+                saved_answer=entry,
+                display_options=step_obj.get("options", []),
+                quiz_feedback={"is_correct": bool(valid_opt.get("correct")), "chosen": chosen_id},
+                is_preview=True,
+                active_nav="admin_activities",
+            )
+
+        if stype == "choice":
+            chosen = (request.form.get("value") or "").strip()
+            valid_ids = {o["id"] for o in step_obj.get("options", [])}
+            if chosen not in valid_ids:
+                flash("Please pick one option to continue.", "error")
+                return redirect(url_for("admin.activity_preview", activity_id=activity_id, step=step_num))
+            reflections = {}
+            for r in step_obj.get("reflect", []):
+                txt = (request.form.get(f"reflect_{r['id']}") or "").strip()[:500]
+                if txt:
+                    reflections[r["id"]] = txt
+                    free_texts.append(txt)
+            entry = {"step_id": step_obj["id"], "value": chosen, "reflections": reflections}
+        elif stype == "reflect":
+            txt = (request.form.get("value") or "").strip()[:500]
+            if txt:
+                free_texts.append(txt)
+            entry = {"step_id": step_obj["id"], "value": txt}
+        elif stype == "scale":
+            val_raw = (request.form.get("value") or "").strip()
+            try:
+                val_int = int(val_raw)
+                if not (1 <= val_int <= 5):
+                    raise ValueError()
+            except ValueError:
+                flash("Please pick a number from 1 to 5.", "error")
+                return redirect(url_for("admin.activity_preview", activity_id=activity_id, step=step_num))
+            entry = {"step_id": step_obj["id"], "value": val_int}
+        else:
+            entry = {"step_id": step_obj["id"], "value": "seen"}
+
         answers = [a for a in answers if a.get("step_id") != step_obj["id"]]
-        answers.append({"step_id": step_obj["id"], "value": val})
+        answers.append(entry)
         session[preview_key] = answers
-        if contains_distress([val]):
+        if contains_distress(free_texts):
             flash("Distress phrase matched (preview mode).", "info")
         return redirect(url_for("admin.activity_preview", activity_id=activity_id, step=step_num + 1))
 
     return render_template(
         "discover/step.html",
         run_id=0,
+        activity_id=activity_id,
         activity_title=act["title"],
         step=step_obj,
         step_num=step_num,
         total_steps=len(steps),
-        saved_answer={},
+        saved_answer=saved_answer,
         display_options=step_obj.get("options", []),
         quiz_feedback=None,
         is_preview=True,

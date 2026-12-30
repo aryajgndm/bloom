@@ -316,8 +316,8 @@
   function demoBanner(st) {
     if (!st.user || !st.user.is_demo) return "";
     return '<div class="alert alert-demo" role="status">' +
-      "<div><strong>&#9888;&#65039; Synthetic Demo Data</strong></div>" +
-      '<div class="demo-sub">This account shows 8 weeks of sample behaviour data and is never exported.</div>' +
+      "<div><strong>&#9888;&#65039; Simulated Demo Data</strong></div>" +
+      '<div class="demo-sub">Example name (Alex), scenarios, and 8 weeks of sample entries are simulated for demonstration and are never exported.</div>' +
       "</div>";
   }
 
@@ -336,9 +336,9 @@
       '<div class="landing-hero-content">' +
       '<span class="pill pill-sage mb-2">For college students</span>' +
       '<h1 class="display-title">Understand.<br>Practise.<br>Grow.</h1>' +
-      '<p class="page-sub landing-sub">A personal growth space for college students. Notice what drives your habits, try practical resets, and track small daily changes at your own pace.</p>' +
+      '<p class="page-sub landing-sub">A self-discovery space for college students &mdash; not therapy, diagnosis, or medical advice. Notice what drives your habits, try practical resets, and track small daily changes at your own pace.</p>' +
       '<div class="stack stack-sm">' +
-      '<button type="button" id="js-try-demo" class="btn btn-primary btn-block">Try Demo (Alex) &rarr;</button>' +
+      '<button type="button" id="js-try-demo" class="btn btn-primary btn-block">Try Simulated Demo (Alex) &rarr;</button>' +
       '<a href="#/register" class="btn btn-secondary btn-block">Create your own space</a>' +
       "</div></div>" +
       '<svg class="landing-waves" viewBox="0 0 600 140" preserveAspectRatio="none" aria-hidden="true">' +
@@ -471,7 +471,7 @@
   function renderDiscover(st) {
     renderNav(st, "discover");
     var html = demoBanner(st) +
-      '<div class="page-head"><h1 class="page-title">Discover</h1><p class="page-sub">Short scenarios, experiments, and quizzes to notice how you respond under everyday pressure.</p></div>' +
+      '<div class="page-head"><h1 class="page-title">Discover</h1><p class="page-sub">Simulated everyday scenarios, experiments, and quizzes to notice how you respond under college pressure.</p></div>' +
       '<div class="stack stack-lg">';
 
     CONTENT.topics.forEach(function (t) {
@@ -513,7 +513,7 @@
           '<button type="button" id="js-start-fresh" class="btn btn-secondary btn-block">Start fresh</button>'
         : '<button type="button" id="js-start-act" class="btn btn-primary btn-block">Start activity &rarr;</button>') +
       "</div></div>" +
-      '<p class="privacy-note mt-2 m-0">Any reflection you write during this activity stays private to you.</p>';
+      '<p class="privacy-note mt-2 m-0">Simulated scenario for self-discovery — any reflection you write during this activity stays private to you.</p>';
   }
 
   function renderStep(st, runId, stepNum) {
@@ -612,13 +612,17 @@
     }
 
     if (outcome.habit_suggestion) {
+      var activeHabitCount = st.habits.filter(function (h) { return !h.archived_at; }).length;
       html += '<section class="section"><div class="card card-sky"><h2 class="section-title mb-1">Turn this into a small habit</h2>' +
         '<p class="card-text mb-3">Edit the wording or frequency below if you want to track it daily.</p>' +
-        '<form id="js-result-habit" class="form-stack">' +
-        '<div class="field"><label class="field-label" for="rh_desc">Habit description</label><input class="input" id="rh_desc" maxlength="120" required value="' + esc(outcome.habit_suggestion) + '"></div>' +
-        '<div class="field"><label class="field-label" for="rh_tgt">Target days per week</label><select class="select" id="rh_tgt">' +
-        [1, 2, 3, 4, 5, 6, 7].map(function (d) { return '<option value="' + d + '"' + (d === 5 ? " selected" : "") + ">" + d + " day" + (d === 1 ? "" : "s") + " a week</option>"; }).join("") +
-        '</select></div><button type="submit" class="btn btn-primary">Save habit &rarr;</button></form></div></section>';
+        (activeHabitCount >= 5
+          ? '<div class="alert alert-error" role="status">You already have 5 active habits (maximum). Archive one in Habits before adding another.</div><a href="#/habits" class="btn btn-secondary btn-sm">Review habits &rarr;</a>'
+          : '<form id="js-result-habit" class="form-stack">' +
+            '<div class="field"><label class="field-label" for="rh_desc">Habit description</label><input class="input" id="rh_desc" maxlength="120" required value="' + esc(outcome.habit_suggestion) + '"></div>' +
+            '<div class="field"><label class="field-label" for="rh_tgt">Target days per week</label><select class="select" id="rh_tgt">' +
+            [1, 2, 3, 4, 5, 6, 7].map(function (d) { return '<option value="' + d + '"' + (d === 5 ? " selected" : "") + ">" + d + " day" + (d === 1 ? "" : "s") + " a week</option>"; }).join("") +
+            '</select></div><button type="submit" class="btn btn-primary">Save habit &rarr;</button></form>') +
+        "</div></section>";
     }
 
     return html + '<div class="mt-2"><a href="#/discover" class="btn btn-secondary btn-block">Continue exploring</a></div>';
@@ -915,7 +919,7 @@
       '</div><div class="card card-lavender"><h2 class="section-title mb-2">Helpfulness trend</h2>' +
       (rated.length ? '<ul class="list-clean">' + rated.map(function (it) { var p = CONTENT.practices.find(function (x) { return x.slug === it.practice_slug; }); return "<li><strong>" + esc(it.local_date) + "</strong> &middot; " + esc(p ? p.title : it.practice_slug) + ": " + it.helpfulness + " / 5</li>"; }).join("") + "</ul>" : '<p class="mb-2 m-0">Rate how helpful a practice feels after completing it.</p><a href="#/practise" class="btn btn-secondary btn-sm">Open Practise &rarr;</a>') +
       "</div></section>" +
-      '<section class="section"><div class="card"><div class="section-head section-head-stack"><div><h2 class="section-title">Private reflection history</h2><p class="field-hint mt-1 m-0">Only visible to you. Searchable by keyword.</p></div>' +
+      '<section class="section"><div class="card"><div class="section-head section-head-stack"><div><h2 class="section-title">Private reflection history</h2><p class="field-hint mt-1 m-0">' + (st.user && st.user.is_demo ? "Simulated demo entries and personal reflections — private to this browser." : "Only visible to you. Searchable by keyword.") + "</p></div>" +
       '<form id="js-ref-search" class="search-row"><input class="input search-input" id="js-ref-q" type="search" value="' + esc(q) + '" placeholder="Search reflections..."><button type="submit" class="btn btn-secondary btn-sm">Filter</button></form></div>' +
       (reflections.length ? '<div class="stack mt-2">' + reflections.map(function (r) { return '<div class="card-soft-box"><div class="inline-row jc-between mb-1"><strong>' + esc(r.title) + '</strong><span class="field-hint">' + esc(r.date) + '</span></div><div class="field-hint mb-1">' + esc(r.prompt) + '</div><p class="m-0">' + esc(r.answer) + "</p></div>"; }).join("") + "</div>" : '<div class="mt-1"><p class="mb-2 m-0">No matching reflections yet.</p><a href="#/discover" class="btn btn-primary btn-sm">Explore an activity &rarr;</a></div>') +
       "</div></section>";
@@ -1120,16 +1124,18 @@
       rhForm.addEventListener("submit", function (e) {
         e.preventDefault();
         var activeCount = st.habits.filter(function (h) { return !h.archived_at; }).length;
-        if (activeCount < 5) {
-          st.habits.unshift({
-            id: st.nextId++,
-            description: document.getElementById("rh_desc").value.trim().slice(0, 120),
-            target_per_week: Number(document.getElementById("rh_tgt").value),
-            started_on: todayStr(),
-            archived_at: null
-          });
-          saveState(st);
+        if (activeCount >= 5) {
+          render();
+          return;
         }
+        st.habits.unshift({
+          id: st.nextId++,
+          description: document.getElementById("rh_desc").value.trim().slice(0, 120),
+          target_per_week: Number(document.getElementById("rh_tgt").value),
+          started_on: todayStr(),
+          archived_at: null
+        });
+        saveState(st);
         location.hash = "#/habits";
       });
     }
