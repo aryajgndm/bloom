@@ -147,4 +147,5 @@ code,.textarea-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font
 .is-hidden{display:none !important}.list-clean{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.55rem;font-size:.9rem}
 .privacy-note{display:inline-flex;align-items:center;gap:.4rem;font-size:.81rem;color:var(--muted)}
 .step-builder-card{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:1.1rem}
+.step-builder-card .inline-row .flex-1{min-width:140px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important}.breath-ring.is-inhale,.breath-ring.is-exhale{transform:none !important}}

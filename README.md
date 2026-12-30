@@ -82,3 +82,17 @@ Free-text reflection boxes, practice responses, and notes are checked case-insen
 - **UI-2 (Navigation & width)**: Verified sticky top header + menu drawer in a centered mobile-only width (`440px` max) across mobile (`390x844`) and desktop (`1280x800`) viewports per user preference.
 - **UI-3 (PWA)**: Verified `manifest.webmanifest` and `/sw.js` return HTTP 200 and cache the app shell.
 - **PERF-1 / PERF-2**: Home + CSS + participant JS total ~30 KB uncompressed with zero external network requests.
+
+---
+
+## Known Issues & Fixes Log (TS2053)
+### Fixed
+- **Admin activity preview navigation & quiz handling (`app/admin.py`, `app/templates/discover/step.html`)**: Fixed step-bar Back links in admin preview mode so they route to `/admin/activities/<id>/preview?step=<n-1>` (and `/admin/activities` on step 0) instead of participant `/runs/0/step/...`, preserved prior answers when stepping back, handled `choice` inline reflections and `quiz` feedback/advance in preview, and surfaced recommended practices on preview results.
+- **Small-screen admin step builder options (`app/static/app.css`)**: Added `min-width: 140px` to `.step-builder-card .inline-row .flex-1` so option `Label` inputs wrap cleanly instead of compressing on narrow (`360–440px`) viewports.
+- **Max-habit guard on static activity outcome (`pages_app.js`)**: Surfaced an explicit warning and `#/habits` link when the user already has 5 active habits instead of silently ignoring submission on `#/run/<id>/result`.
+- **Simulated-content & non-therapy framing (`app/templates/base.html`, `landing.html`, `discover/index.html`, `discover/intro.html`, `progress/dashboard.html`, `pages_app.js`)**: Labelled `Alex` (`demo_student`), scenarios, and sample entries as simulated, and stated upfront on Landing alongside the consent/footer/about disclaimer that the prototype is for self-discovery rather than therapy or medical advice.
+
+### Remaining Known Gaps
+- **GitHub Pages static preview (`index.html` / `pages_app.js`) vs Flask + SQLite backend**: The static bundle stores edits locally in browser `localStorage` so it runs on GitHub Pages without a backend; multi-user persistence, admin authentication, and server-side CSV exports require the Flask server (`python manage.py run`).
+- **`app/static/app.css` size**: Currently ~15.7 KB uncompressed (home + CSS + JS remain ~31 KB, well within `PERF-1`).
+- **`PERF-2` Lighthouse CLI audit**: Not run via standalone Lighthouse CLI in headless sandbox.

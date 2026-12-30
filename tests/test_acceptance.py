@@ -358,7 +358,7 @@ def test_dash_1_2_3_demo_and_empty_states(app, client):
     login_as(client, "demo_student", "DemoPassword1!")
     dash = client.get("/progress")
     assert dash.status_code == 200
-    assert b"Synthetic Demo Data" in dash.data
+    assert b"Simulated Demo Data" in dash.data
     assert b"Practice days this week" in dash.data
     assert b"Habit consistency" in dash.data
     assert b"Wk 7" in dash.data
@@ -532,3 +532,69 @@ def test_safe_1_2_sec_1_perf_1_and_pwa(app, client):
     # UI-3: PWA manifest and service worker
     assert client.get("/manifest.webmanifest").status_code == 200
     assert client.get("/sw.js").status_code == 200
+
+
+def test_admin_preview_flow_and_non_therapy_labels(app, client):
+    """TS2053: Admin preview Back link, choice reflections, quiz feedback, and simulated/non-therapy copy."""
+    landing = client.get("/")
+    assert landing.status_code == 200
+    assert b"self-discovery" in landing.data
+    assert b"not therapy, diagnosis, or medical advice" in landing.data
+
+    r_adm = login_as(client, "admin", "TestAdminPass123")
+    assert r_adm.status_code == 302
+
+    with app.app_context():
+        act_id = get_db().execute(
+            "SELECT id FROM activities WHERE slug = 'night-before-exam'"
+        ).fetchone()["id"]
+        quiz_act_id = get_db().execute(
+            "SELECT id FROM activities WHERE slug = 'habit-loops-quiz'"
+        ).fetchone()["id"]
+
+    # Step 0 -> step 1 Back button should return to admin preview step=0 (not participant /runs/0/step/0)
+    p0 = client.get(f"/admin/activities/{act_id}/preview?step=0")
+    assert p0.status_code == 200
+    assert b"/admin/activities" in p0.data
+    r_next = client.post(
+        f"/admin/activities/{act_id}/preview?step=0",
+        data={"csrf_token": extract_csrf(p0.data)},
+        follow_redirects=False,
+    )
+    assert r_next.status_code == 302
+    p1 = client.get(r_next.headers["Location"])
+    assert p1.status_code == 200
+    assert f"/admin/activities/{act_id}/preview?step=0".encode() in p1.data
+    assert b"/runs/0/step/" not in p1.data
+
+    # Quiz step in admin preview renders feedback and advances to result cleanly
+    qp = client.get(f"/admin/activities/{quiz_act_id}/preview?step=2")
+    assert qp.status_code == 200
+    qpost = client.post(
+        f"/admin/activities/{quiz_act_id}/preview?step=2",
+        data={"csrf_token": extract_csrf(qp.data), "value": "tiny_repeatable"},
+        follow_redirects=False,
+    )
+    if qpost.status_code == 302:
+        # Step 0 is guaranteed to have cue_routine_reward
+        qp0 = client.get(f"/admin/activities/{quiz_act_id}/preview?step=0")
+        qpost = client.post(
+            f"/admin/activities/{quiz_act_id}/preview?step=0",
+            data={"csrf_token": extract_csrf(qp0.data), "value": "cue_routine_reward"},
+            follow_redirects=False,
+        )
+        step_at = 0
+    else:
+        step_at = 2
+    assert qpost.status_code == 200
+    assert b"Correct!" in qpost.data or b"Not quite" in qpost.data
+    qadv = client.post(
+        f"/admin/activities/{quiz_act_id}/preview?step={step_at}",
+        data={"csrf_token": extract_csrf(qpost.data), "advance": "1"},
+        follow_redirects=False,
+    )
+    assert qadv.status_code == 302
+    assert f"/admin/activities/{quiz_act_id}/preview?step={step_at + 1}" in qadv.headers["Location"]
+    qres = client.get(f"/admin/activities/{quiz_act_id}/preview?step=99")
+    assert qres.status_code == 200
+    assert b"Continue exploring" in qres.data
